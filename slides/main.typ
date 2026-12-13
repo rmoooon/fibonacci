@@ -1,49 +1,54 @@
 #import "@preview/touying:0.8.1": *
 #import themes.metropolis: *
 
-#let accent = rgb("#1f4e79")
-#let accent-light = rgb("#9dc3e6")
-#let accent-soft = rgb("#eef4fb")
-#let ink = rgb("#1c2833")
+#let accent = rgb("#1f4e5f")
+#let accent-light = rgb("#a9c7d3")
+#let accent-soft = rgb("#eaf2f5")
+#let gold = rgb("#b99a5b")
+#let ink = rgb("#1d2b36")
 
 #show: metropolis-theme.with(
   aspect-ratio: "16-9",
   align: top,
+  config-page(
+    fill: gradient.linear(rgb("#fdfcf8"), rgb("#eaf2f5"), angle: 125deg),
+    background: place(
+      bottom + right,
+      dx: 2.0cm,
+      dy: 2.0cm,
+      circle(radius: 3.8cm, fill: rgb("#dce9ef").transparentize(72%)),
+    ),
+  ),
   config-colors(
     primary: accent,
     primary-light: accent-light,
-    secondary: ink,
-    neutral-lightest: rgb("#fbfbfd"),
+    secondary: rgb("#172a3a"),
+    neutral-lightest: rgb("#fbfaf7"),
     neutral-dark: ink,
     neutral-darkest: ink,
   ),
   config-info(
     title: [Funciones generatrices],
     subtitle: [Método, soluciones cerradas y análisis experimental],
-    author: [
-      Grupo 1 \
-      Enao Vilca Roberto Carlos \
-      Montañez Pacco Roni Ezequiel \
-      Huaynasi Mamani Jose Luis \
-      Morales Tacca Luis Fernando \
-      Coloma Yujra Riki Santher \
-      Taipe Huanca Christian Luis
-    ],
+    author: [Grupo 1],
     date: [Diciembre de 2026],
     institution: [Análisis de Algoritmos],
   ),
+  header-right: [Grupo 1],
+  footer: [Análisis de Algoritmos],
 )
 
-#set text(font: "Liberation Sans", size: 17pt, fill: ink)
-#set par(justify: false, leading: 0.6em)
+#set text(font: "Libron", size: 18pt, fill: ink)
+#set par(justify: false, leading: 0.62em)
 #set heading(numbering: "1.")
 #set raw(tab-size: 2)
 #show raw: set text(font: "JetBrains Mono", size: 11pt)
+#show table: set text(size: 16pt)
 
 #let definition-box(title, body) = block(
   width: 100%,
   inset: (x: 0.8em, y: 0.6em),
-  radius: 3pt,
+  radius: 4pt,
   fill: accent-soft,
   stroke: 0.5pt + accent-light,
 )[
@@ -55,16 +60,44 @@
 #let result-box(title, body) = block(
   width: 100%,
   inset: (x: 0.8em, y: 0.6em),
-  radius: 3pt,
-  fill: rgb("#fff8e8"),
-  stroke: 0.5pt + rgb("#e0b96a"),
+  radius: 4pt,
+  fill: rgb("#fbf6ea"),
+  stroke: 0.5pt + gold,
 )[
-  #text(weight: "bold", fill: rgb("#8a5a00"))[#title]
+  #text(weight: "bold", fill: rgb("#8a6a2f"))[#title]
   #v(2pt)
   #body
 ]
 
-#title-slide()
+#slide(config: config-page(
+  header: none,
+  footer: none,
+  background: none,
+  fill: gradient.linear(rgb("#f7f3e9"), rgb("#e4eef4"), angle: 110deg),
+))[
+  #place(top + right, dx: -2.2cm, dy: -2.2cm, circle(radius: 4.4cm, fill: rgb("#dce9ef").transparentize(35%)))
+  #place(bottom + left, dx: -2.4cm, dy: 2.2cm, circle(radius: 3.2cm, fill: rgb("#f1e7d0").transparentize(35%)))
+
+  #block(breakable: false)[
+    #v(0.8cm)
+    #text(size: 0.75em, tracking: 1pt, fill: luma(90))[ANÁLISIS DE ALGORITMOS]
+    #v(0.5cm)
+    #text(size: 2.1em, weight: "bold", fill: accent)[Funciones generatrices]
+    #v(0.15em)
+    #text(size: 1em, fill: rgb("#4a5b66"))[Método, soluciones cerradas y análisis experimental]
+    #v(0.45em)
+    #line(length: 35%, stroke: 1.4pt + gold)
+    #v(0.55cm)
+    #text(size: 0.78em, weight: "bold")[Grupo 1]
+    #v(0.2em)
+    #text(size: 0.7em, fill: luma(55))[
+      Enao Vilca Roberto Carlos · Montañez Pacco Roni Ezequiel · Huaynasi Mamani Jose Luis \
+      Morales Tacca Luis Fernando · Coloma Yujra Riki Santher · Taipe Huanca Christian Luis
+    ]
+    #v(0.35em)
+    #text(size: 0.75em, fill: luma(70))[Diciembre de 2026]
+  ]
+]
 
 #outline-slide(title: [Contenido], depth: 1)
 
@@ -194,6 +227,11 @@ $
   $
 ]
 
+#v(0.4em)
+#text(size: 0.95em)[
+  La raíz dominante es $3$; el término $2^n$ es de menor orden.
+]
+
 == Tercera recurrencia
 
 #definition-box("Planteamiento")[
@@ -217,6 +255,11 @@ $
   $
 ]
 
+#v(0.4em)
+#text(size: 0.95em)[
+  Con $b_n = a_n + 1$, la recurrencia se vuelve geométrica: $b_n = 2b_(n-1)$.
+]
+
 == Resumen de las soluciones
 
 #align(center)[
@@ -238,45 +281,7 @@ $
   El procedimiento es idéntico; solo cambian las raíces y las condiciones iniciales.
 ]
 
-= Implementación en C++23
-
-== Módulo y compilación
-
-#grid(columns: (1.1fr, 1fr), gutter: 1.2em)[
-  ```cpp
-  export module recurrences;
-
-  import std;
-
-  export namespace tif {
-      using U64 = std::uint64_t;
-      inline constexpr std::size_t kMaxN = 30;
-      inline constexpr std::size_t kCount = kMaxN + 1;
-  }
-  ```
-][
-  ```lua
-  set_languages("c++23")
-  set_defaultmode("release")
-
-  target("tif_recurrences")
-      set_kind("binary")
-      set_toolchains("clang")
-      add_files("src/*.cppm", "src/main.cpp")
-      add_rules("c++.build.modules")
-  ```
-]
-
-#v(0.2em)
-- Módulos activados con `c++.build.modules`; `import std;` reemplaza cabeceras.
-- El módulo exporta las nueve funciones y las constantes del rango.
-- Verificación, medición y exportación CSV en `main.cpp`.
-- xmake resuelve dependencias y recompila solo lo necesario.
-
-#v(0.5em)
-#result-box("Resultado")[
-  Un solo binario verifica las tres implementaciones, mide los tiempos y exporta `data/results.csv`.
-]
+= Implementación en C++
 
 == Tres implementaciones
 
@@ -309,7 +314,8 @@ $
           (1.0L - kSqrt5) / 2.0L;
       const auto x = static_cast<long double>(n);
       const auto value =
-          (std::pow(kPhi, x) - std::pow(kPsi, x)) / kSqrt5;
+          (std::pow(kPhi, x) - std::pow(kPsi, x))
+          / kSqrt5;
       return static_cast<U64>(std::llround(value));
   }
   ```
@@ -320,57 +326,6 @@ El mismo patrón se aplica a las tres recurrencias: recursiva, iterativa y cerra
 #v(0.5em)
 #result-box("Nueve implementaciones")[
   Tres recurrencias $times$ tres métodos: recursiva, iterativa y fórmula cerrada.
-]
-
-== Convenciones Google de código y documentación
-
-#grid(columns: (1.15fr, 1fr), gutter: 1.2em)[
-  #table(
-    columns: (auto, auto),
-    stroke: 0.35pt + rgb("#c7d3e0"),
-    inset: (x: 0.35em, y: 0.28em),
-    align: (center, left),
-    fill: (x, y) => if y == 0 { rgb("#e8f0f8") } else { white },
-    table.header([Elemento], [Convención]),
-    [Tipos], [PascalCase],
-    [Funciones], [PascalCase],
-    [Variables], [snake_case],
-    [Constantes], [`k` + PascalCase],
-    [Archivos], [snake_case],
-    [Doc. C++], [Doxygen],
-    [Doc. Python], [Docstring Google],
-  )
-][
-  ```cpp
-  /// @brief Computes F(n) with Binet's formula.
-  /// @param n Index in [0, kMaxN].
-  /// @return F(n) rounded to nearest integer.
-  /// @note Uses long double arithmetic.
-  [[nodiscard]] inline U64
-  FibonacciClosed(U64 n) noexcept;
-  ```
-]
-
-#v(0.3em)
-- C++: no hay *docstrings*; se usan comentarios Doxygen `@brief`, `@param`, `@return`.
-- Python: docstrings estilo Google con `Args`, `Returns`, `Raises` y type hints.
-
-#v(0.35em)
-#grid(columns: (1.15fr, 1fr), gutter: 1em)[
-  ```python
-  def read_rows() -> dict[str, list[Row]]:
-      """Reads the benchmark CSV.
-
-      Returns:
-          Rows grouped by recurrence.
-      """
-  ```
-][
-  #text(size: 0.9em)[
-    - `clang-format` aplica el estilo.
-    - `clangd` usa `compile_commands.json`.
-    - `xmake format` y `xmake clangd`.
-  ]
 ]
 
 = Verificación y resultados
@@ -417,27 +372,17 @@ El mismo patrón se aplica a las tres recurrencias: recursiva, iterativa y cerra
   [30], [832 040], [205 890 058 352 825], [1 073 741 823],
 )
 
-== Metodología del benchmark
+== Medición
 
-#grid(columns: (1fr, 1fr), gutter: 1.3em)[
-  #definition-box("Medición")[
-    - `std::chrono::steady_clock`
-    - Calentamiento + batching adaptativo hasta 5 ms
-    - Mediana de tres pasadas
-    - Entrada `volatile` y acumulador global para evitar optimizaciones
-  ]
-][
-  #definition-box("Equipo")[
-    - Intel Core i5-8265U
-    - Linux, Clang 23.1.5
-    - xmake 3.1.2, Typst 0.15.1
-    - Compilación `release` con optimización
-  ]
+#definition-box("Protocolo")[
+  - Tiempo por llamada, mediana de tres pasadas.
+  - Batching adaptativo hasta acumular al menos 5 ms.
+  - Compilación optimizada; los valores absolutos dependen del equipo.
 ]
 
-#v(0.3em)
-#text(size: 0.9em)[
-  Los tiempos absolutos dependen del equipo; el análisis se centra en tendencias y órdenes de magnitud.
+#v(0.5em)
+#result-box("Lectura")[
+  El análisis se centra en las tendencias y en las diferencias de orden de magnitud.
 ]
 
 == Fibonacci: tiempo vs $n$
@@ -550,11 +495,7 @@ El mismo patrón se aplica a las tres recurrencias: recursiva, iterativa y cerra
     [1] R. L. Graham, D. E. Knuth y O. Patashnik, *Concrete Mathematics*, 2.ª ed., Addison-Wesley, 1994. \
     [2] H. S. Wilf, *generatingfunctionology*, 2.ª ed., Academic Press, 1994. \
     [3] K. H. Rosen, *Discrete Mathematics and Its Applications*, 8.ª ed., McGraw-Hill, 2019. \
-    [4] R. Sedgewick y P. Flajolet, *An Introduction to the Analysis of Algorithms*, 2.ª ed., Addison-Wesley, 2013. \
-    [5] Google, *Google C++ Style Guide*, 2026. https://google.github.io/styleguide/cppguide.html \
-    [6] Google, *Google Python Style Guide*, 2026. https://google.github.io/styleguide/pyguide.html \
-    [7] xmake, *A cross-platform build utility based on Lua*, 2026. https://xmake.io \
-    [8] Typst GmbH, *Typst documentation*, 2026. https://typst.app/docs
+    [4] R. Sedgewick y P. Flajolet, *An Introduction to the Analysis of Algorithms*, 2.ª ed., Addison-Wesley, 2013.
   ]
 
   #v(1em)

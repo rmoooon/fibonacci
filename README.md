@@ -86,7 +86,8 @@ TIF/
 │   ├── refs.bib              references
 │   └── figures/              generated SVG figures
 ├── slides/
-│   └── main.typ              Touying Beamer-style deck
+│   ├── main.typ              Touying Beamer-style deck
+│   └── fonts/                Libron (OFL) + license
 └── build/                    build artifacts (ignored by Git)
 ```
 
@@ -100,6 +101,14 @@ TIF/
   `Raises` sections.
 - `xmake format` applies `clang-format`; `xmake clangd` generates the
   compilation database used by clangd.
+
+## Slide design
+
+The slide deck uses the **Libron** typeface (SIL Open Font License, vendored in
+`slides/fonts/`) for text and **JetBrains Mono** for code. The theme is a
+customized Metropolis look with a soft gradient background, deep teal headers,
+and gold accents. Build it with `xmake slides` or `xmake doc`; the font path is
+passed automatically.
 
 ## Notes
 
