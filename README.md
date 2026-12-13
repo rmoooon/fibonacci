@@ -1,0 +1,95 @@
+# Generating Functions and Recurrence Analysis
+
+Course project for **Análisis de Algoritmos** (Group 1). The report explains the
+ordinary generating function method and applies it to three recurrences:
+
+- Fibonacci: `F(n) = F(n-1) + F(n-2)`
+- `a(n) = 5a(n-1) - 6a(n-2)`
+- `a(n) = 2a(n-1) + 1`
+
+Each recurrence is implemented in C++23 in three forms: recursive, iterative,
+and closed form. The program verifies that all three agree for `n = 0..30`,
+measures the execution time, and writes `data/results.csv`. Python (`uv` +
+matplotlib) turns the CSV into SVG figures, and Typst builds the Spanish report.
+
+## Authors
+
+- Enao Vilca Roberto Carlos
+- Montañez Pacco Roni Ezequiel
+- Huaynasi Mamani Jose Luis
+- Morales Tacca Luis Fernando
+- Coloma Yujra Riki Santher
+- Taipe Huanca Christian Luis
+
+## Requirements
+
+- xmake 3.x
+- Clang with C++23 modules support
+- Typst 0.13 or newer
+- uv
+- Python 3.11+ (managed by uv)
+
+The current setup was tested with Clang 23.1.5, xmake 3.1.2, Typst 0.15.1,
+and uv 0.13.15.
+
+## Build and run
+
+```sh
+# Build the C++ benchmark
+xmake
+
+# Run the benchmark and regenerate data/results.csv
+xmake run tif_recurrences
+
+# Generate the SVG figures
+xmake plots
+
+# Full pipeline: benchmark + figures + report
+xmake doc
+```
+
+The report is written to `build/TIF-Grupo1.pdf` and copied to
+`TIF-Grupo1.pdf` at the project root.
+
+## Useful tasks
+
+```sh
+xmake bench     # build and run the benchmark
+xmake plots     # generate doc/figures/*.svg with uv + matplotlib
+xmake doc       # benchmark + plots + Typst report
+xmake clangd    # generate compile_commands.json for clangd
+xmake format    # apply clang-format to the C++ sources
+```
+
+## Project layout
+
+```text
+TIF/
+├── xmake.lua
+├── src/
+│   ├── recurrences.cppm      C++23 module with the nine implementations
+│   └── main.cpp              verification, timing, CSV export
+├── scripts/
+│   └── plot_times.py         uv script for the SVG figures
+├── data/
+│   └── results.csv           generated measurements
+├── doc/
+│   ├── main.typ              Spanish report
+│   ├── style.typ             page layout and callout helpers
+│   ├── refs.bib              references
+│   └── figures/              generated SVG figures
+└── build/                    build artifacts (ignored by Git)
+```
+
+## Notes
+
+- The C++ code uses `export module recurrences;`, `import std;`, `std::expected`,
+  `std::print`, `std::format`, `std::span`, `std::ranges`, `std::chrono`, and
+  concepts. Modules are enabled through the xmake rule `c++.build.modules`.
+- On this Linux setup, Clang 23 with libstdc++ 16 needs
+  `-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0` to build the `std` module. The benchmark
+  does not rely on fortified libc functions.
+- Timings are machine-dependent. The report discusses orders of magnitude and
+  trends, not absolute nanosecond values.
+- The report and its figures are in Spanish; source code, comments, messages,
+  and this README are in English.

@@ -1,0 +1,7 @@
+CompileFlags:
+  CompilationDatabase: .
+  Add:
+    - -std=c++23
+Diagnostics:
+  UnusedIncludes: Strict
+  MissingIncludes: Strict
