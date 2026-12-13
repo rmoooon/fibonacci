@@ -62,6 +62,20 @@ task("doc")
         os.exec("uv run scripts/plot_times.py")
         os.exec("typst compile --root . doc/main.typ build/TIF-Grupo1.pdf")
         os.cp("build/TIF-Grupo1.pdf", "TIF-Grupo1.pdf")
+        os.exec("typst compile --root . slides/main.typ build/TIF-Grupo1-Slides.pdf")
+        os.cp("build/TIF-Grupo1-Slides.pdf", "TIF-Grupo1-Slides.pdf")
+    end)
+
+-- xmake slides: compile the Touying Beamer-style deck.
+task("slides")
+    set_category("project")
+    set_menu {
+        usage = "xmake slides",
+        description = "Compile the Touying slide deck.",
+    }
+    on_run(function ()
+        os.exec("typst compile --root . slides/main.typ build/TIF-Grupo1-Slides.pdf")
+        os.cp("build/TIF-Grupo1-Slides.pdf", "TIF-Grupo1-Slides.pdf")
     end)
 
 -- xmake clangd: compilation database for clangd/LSP.

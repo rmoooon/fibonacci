@@ -10,7 +10,8 @@ ordinary generating function method and applies it to three recurrences:
 Each recurrence is implemented in C++23 in three forms: recursive, iterative,
 and closed form. The program verifies that all three agree for `n = 0..30`,
 measures the execution time, and writes `data/results.csv`. Python (`uv` +
-matplotlib) turns the CSV into SVG figures, and Typst builds the Spanish report.
+matplotlib) turns the CSV into SVG figures, Typst builds the Spanish report, and
+Touying builds a Beamer-style slide deck.
 
 ## Authors
 
@@ -25,7 +26,8 @@ matplotlib) turns the CSV into SVG figures, and Typst builds the Spanish report.
 
 - xmake 3.x
 - Clang with C++23 modules support
-- Typst 0.13 or newer
+- Typst 0.15 or newer
+- Touying 0.8.1 (downloaded by Typst)
 - uv
 - Python 3.11+ (managed by uv)
 
@@ -44,19 +46,24 @@ xmake run tif_recurrences
 # Generate the SVG figures
 xmake plots
 
-# Full pipeline: benchmark + figures + report
+# Full pipeline: benchmark + figures + report + slides
 xmake doc
+
+# Compile only the slides
+xmake slides
 ```
 
 The report is written to `build/TIF-Grupo1.pdf` and copied to
-`TIF-Grupo1.pdf` at the project root.
+`TIF-Grupo1.pdf`. The slide deck is written to `build/TIF-Grupo1-Slides.pdf`
+and copied to `TIF-Grupo1-Slides.pdf`.
 
 ## Useful tasks
 
 ```sh
 xmake bench     # build and run the benchmark
 xmake plots     # generate doc/figures/*.svg with uv + matplotlib
-xmake doc       # benchmark + plots + Typst report
+xmake doc       # benchmark + plots + report + slides
+xmake slides    # only the Touying slide deck
 xmake clangd    # generate compile_commands.json for clangd
 xmake format    # apply clang-format to the C++ sources
 ```
@@ -78,6 +85,8 @@ TIF/
 │   ├── style.typ             page layout and callout helpers
 │   ├── refs.bib              references
 │   └── figures/              generated SVG figures
+├── slides/
+│   └── main.typ              Touying Beamer-style deck
 └── build/                    build artifacts (ignored by Git)
 ```
 
