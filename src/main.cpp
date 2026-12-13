@@ -3,78 +3,48 @@ import std;
 
 namespace {
 
-using tif::u64;
+using tif::U64;
 
-volatile u64 black_box = 0;
+/// Volatile sink that prevents the optimizer from removing timed work.
+volatile U64 g_sink = 0;
 
-#if defined(__clang__) || defined(__GNUC__)
-inline void keep(u64& value) {
-    __asm__ __volatile__("" : "+r"(value) : : "memory");
-}
-#else
-inline void keep(u64& value) {
-    black_box ^= value;
-}
-#endif
-
-struct series {
+struct Series {
     std::string_view name;
-    std::array<u64, tif::count> recursive{};
-    std::array<u64, tif::count> iterative{};
-    std::array<u64, tif::count> closed{};
-    std::array<double, tif::count> time_recursive{};
-    std::array<double, tif::count> time_iterative{};
-    std::array<double, tif::count> time_closed{};
-    std::array<bool, tif::count> match{};
+    std::array<U64, tif::kCount> recursive{};
+    std::array<U64, tif::kCount> iterative{};
+    std::array<U64, tif::kCount> closed{};
+    std::array<double, tif::kCount> time_recursive{};
+    std::array<double, tif::kCount> time_iterative{};
+    std::array<double, tif::kCount> time_closed{};
+    std::array<bool, tif::kCount> match{};
 };
 
-struct options {
-    std::filesystem::path output{"data/results.csv"};
-    bool help = false;
-};
+/// @brief Runs one measurement batch and returns the total time in nanoseconds.
+/// @param function Function to measure.
+/// @param n Argument passed to the function.
+/// @return Total elapsed time for the batch.
+template <typename Function> [[nodiscard]] double MeasureOnce(Function function, U64 n) {
+    volatile U64 input = n;
 
-[[nodiscard]] std::expected<options, std::string> parse_options(std::span<char*> args) {
-    options result;
-    for (std::size_t i = 1; i < args.size(); ++i) {
-        const std::string_view argument = args[i];
-        if (argument == "--output" or argument == "-o") {
-            if (i + 1 >= args.size()) {
-                return std::unexpected("missing value for --output");
-            }
-            result.output = args[++i];
-        } else if (argument == "--help" or argument == "-h") {
-            result.help = true;
-        } else {
-            return std::unexpected(std::format("unknown argument: {}", argument));
-        }
-    }
-    return result;
-}
-
-/// One measurement pass: runs f(n) `iterations` times and returns total ns.
-template <class F> [[nodiscard]] double measure_once(F& function, u64 n) {
-    volatile u64 input = n;
-    auto run = [&](u64 iterations) -> double {
+    auto run = [&](U64 iterations) -> double {
         const auto start = std::chrono::steady_clock::now();
-        u64 accumulator = 0;
-        for (u64 i = 0; i < iterations; ++i) {
-            u64 value = function(static_cast<u64>(input));
-            keep(value);
-            accumulator ^= value;
+        U64 accumulator = 0;
+        for (U64 i = 0; i < iterations; ++i) {
+            accumulator ^= function(input);
         }
+        g_sink ^= accumulator;
         const auto stop = std::chrono::steady_clock::now();
-        black_box ^= accumulator;
         return std::chrono::duration<double, std::nano>(stop - start).count();
     };
 
-    (void)run(1); // warm-up
+    (void)run(1); // Warm-up.
 
-    constexpr double target_ns = 5'000'000.0; // 5 ms per sample
-    u64 iterations = 1;
+    constexpr double kTargetNs = 5'000'000.0;
+    U64 iterations = 1;
     double elapsed = 0.0;
     for (;;) {
         elapsed = run(iterations);
-        if (elapsed >= target_ns or iterations >= (u64{1} << 26)) {
+        if (elapsed >= kTargetNs or iterations >= (U64{1} << 26)) {
             break;
         }
         iterations *= 2;
@@ -82,120 +52,113 @@ template <class F> [[nodiscard]] double measure_once(F& function, u64 n) {
     return elapsed / static_cast<double>(iterations);
 }
 
-/// Median of three passes; reduces scheduler noise.
-template <class F> [[nodiscard]] double measure(F function, u64 n) {
+/// @brief Measures a function three times and returns the median.
+/// @param function Function to measure.
+/// @param n Argument passed to the function.
+/// @return Median time per call in nanoseconds.
+template <typename Function> [[nodiscard]] double Measure(Function function, U64 n) {
     std::array<double, 3> samples{};
     for (double& sample : samples) {
-        sample = measure_once(function, n);
+        sample = MeasureOnce(function, n);
     }
     std::ranges::sort(samples);
     return samples[1];
 }
 
-template <class R, class I, class C> void evaluate(series& s, R recursive, I iterative, C closed) {
-    for (std::size_t n = 0; n < tif::count; ++n) {
-        const auto index = static_cast<u64>(n);
-        s.recursive[n] = recursive(index);
-        s.iterative[n] = iterative(index);
-        s.closed[n] = closed(index);
-        s.match[n] = s.recursive[n] == s.iterative[n] and s.iterative[n] == s.closed[n];
+/// @brief Fills one series with values, correctness flags, and timings.
+/// @param series Series to fill.
+/// @param recursive Recursive implementation.
+/// @param iterative Iterative implementation.
+/// @param closed Closed-form implementation.
+template <typename R, typename I, typename C>
+void Evaluate(Series& series, R recursive, I iterative, C closed) {
+    for (std::size_t n = 0; n < tif::kCount; ++n) {
+        const auto index = static_cast<U64>(n);
+        series.recursive[n] = recursive(index);
+        series.iterative[n] = iterative(index);
+        series.closed[n] = closed(index);
+        series.match[n] =
+            series.recursive[n] == series.iterative[n] and series.iterative[n] == series.closed[n];
 
-        s.time_recursive[n] = measure(recursive, index);
-        s.time_iterative[n] = measure(iterative, index);
-        s.time_closed[n] = measure(closed, index);
+        series.time_recursive[n] = Measure(recursive, index);
+        series.time_iterative[n] = Measure(iterative, index);
+        series.time_closed[n] = Measure(closed, index);
     }
 }
 
-[[nodiscard]] std::expected<void, std::string> write_csv(const std::filesystem::path& path,
-                                                         const std::array<series, 3>& all) {
-    std::error_code error;
-    if (path.has_parent_path()) {
-        std::filesystem::create_directories(path.parent_path(), error);
-        if (error) {
-            return std::unexpected(std::format("could not create directory '{}': {}",
-                                               path.parent_path().string(), error.message()));
-        }
-    }
-
+/// @brief Writes the measurements to a CSV file.
+/// @param path Destination path.
+/// @param all Series to export.
+/// @return True on success, false otherwise.
+[[nodiscard]] bool WriteCsv(const char* path, const std::array<Series, 3>& all) {
+    std::filesystem::create_directories("data");
     std::ofstream output(path);
     if (!output) {
-        return std::unexpected(std::format("could not open '{}'", path.string()));
+        std::println(std::cerr, "error: could not open {}", path);
+        return false;
     }
 
     output << "recurrence,n,recursive,iterative,closed,"
               "time_recursive_ns,time_iterative_ns,time_closed_ns,match\n";
 
-    for (const series& s : all) {
-        for (std::size_t n = 0; n < tif::count; ++n) {
-            output << std::format("{},{},{},{},{},{:.6e},{:.6e},{:.6e},{}\n", s.name, n,
-                                  s.recursive[n], s.iterative[n], s.closed[n], s.time_recursive[n],
-                                  s.time_iterative[n], s.time_closed[n], s.match[n]);
+    for (const Series& series : all) {
+        for (std::size_t n = 0; n < tif::kCount; ++n) {
+            output << std::format("{},{},{},{},{},{:.6e},{:.6e},{:.6e},{}\n", series.name, n,
+                                  series.recursive[n], series.iterative[n], series.closed[n],
+                                  series.time_recursive[n], series.time_iterative[n],
+                                  series.time_closed[n], series.match[n]);
         }
     }
-
-    if (!output) {
-        return std::unexpected(std::format("error writing '{}'", path.string()));
-    }
-    return {};
+    return true;
 }
 
-void print_summary(const std::array<series, 3>& all) {
+/// @brief Prints a short verification and timing summary.
+/// @param all Series to summarize.
+void PrintSummary(const std::array<Series, 3>& all) {
     std::size_t matches = 0;
     std::size_t total = 0;
 
-    std::println("Verification of the three implementations (n = 0..{})", tif::max_n);
+    std::println("Verification of the three implementations (n = 0..{})", tif::kMaxN);
     std::println("{:<12} {:>10} {:>14} {:>14} {:>14}", "series", "n", "recursive", "iterative",
                  "closed");
-    for (const series& s : all) {
-        constexpr std::size_t last = tif::max_n;
-        std::println("{:<12} {:>10} {:>14} {:>14} {:>14}", s.name, last, s.recursive[last],
-                     s.iterative[last], s.closed[last]);
-        for (std::size_t n = 0; n < tif::count; ++n) {
+    for (const Series& series : all) {
+        constexpr std::size_t kLast = tif::kMaxN;
+        std::println("{:<12} {:>10} {:>14} {:>14} {:>14}", series.name, kLast,
+                     series.recursive[kLast], series.iterative[kLast], series.closed[kLast]);
+        for (std::size_t n = 0; n < tif::kCount; ++n) {
             ++total;
-            if (s.match[n]) {
+            if (series.match[n]) {
                 ++matches;
             }
         }
     }
     std::println("\nMatches: {}/{}", matches, total);
-    std::println("Times (n = {}), in ns per call:", tif::max_n);
-    for (const series& s : all) {
-        std::println("  {:<10} rec = {:>12.1f}   iter = {:>8.1f}   closed = {:>8.1f}", s.name,
-                     s.time_recursive[tif::max_n], s.time_iterative[tif::max_n],
-                     s.time_closed[tif::max_n]);
+    std::println("Times (n = {}), in ns per call:", tif::kMaxN);
+    for (const Series& series : all) {
+        std::println("  {:<10} rec = {:>12.1f}   iter = {:>8.1f}   closed = {:>8.1f}", series.name,
+                     series.time_recursive[tif::kMaxN], series.time_iterative[tif::kMaxN],
+                     series.time_closed[tif::kMaxN]);
     }
 }
 
 } // namespace
 
-int main(int argc, char** argv) {
-    std::span<char*> args{argv, static_cast<std::size_t>(argc)};
-    auto parsed = parse_options(args);
-    if (!parsed) {
-        std::println(std::cerr, "error: {}", parsed.error());
-        return 1;
-    }
-    if (parsed->help) {
-        std::println("Usage: tif_recurrences [--output PATH.csv]");
-        return 0;
-    }
-
-    std::array<series, 3> all{{
+int main() {
+    std::array<Series, 3> all{{
         {.name = "fibonacci"},
         {.name = "second"},
         {.name = "third"},
     }};
 
-    evaluate(all[0], tif::fibonacci_recursive, tif::fibonacci_iterative, tif::fibonacci_closed);
-    evaluate(all[1], tif::second_recursive, tif::second_iterative, tif::second_closed);
-    evaluate(all[2], tif::third_recursive, tif::third_iterative, tif::third_closed);
+    Evaluate(all[0], tif::FibonacciRecursive, tif::FibonacciIterative, tif::FibonacciClosed);
+    Evaluate(all[1], tif::SecondRecursive, tif::SecondIterative, tif::SecondClosed);
+    Evaluate(all[2], tif::ThirdRecursive, tif::ThirdIterative, tif::ThirdClosed);
 
-    print_summary(all);
+    PrintSummary(all);
 
-    if (auto written = write_csv(parsed->output, all); !written) {
-        std::println(std::cerr, "error: {}", written.error());
+    if (!WriteCsv("data/results.csv", all)) {
         return 1;
     }
-    std::println("CSV written to {}", parsed->output.string());
+    std::println("CSV written to data/results.csv");
     return 0;
 }

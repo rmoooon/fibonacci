@@ -81,11 +81,23 @@ TIF/
 └── build/                    build artifacts (ignored by Git)
 ```
 
+## Code style
+
+- C++ naming and documentation follow the Google C++ Style Guide: PascalCase
+  for types and functions, snake_case for variables and parameters, `k`
+  prefixes for constants, and Doxygen comments (`/// @brief`, `@param`,
+  `@return`, `@note`) for the public module API.
+- Python follows PEP 8 and Google-style docstrings with `Args`, `Returns`, and
+  `Raises` sections.
+- `xmake format` applies `clang-format`; `xmake clangd` generates the
+  compilation database used by clangd.
+
 ## Notes
 
-- The C++ code uses `export module recurrences;`, `import std;`, `std::expected`,
-  `std::print`, `std::format`, `std::span`, `std::ranges`, `std::chrono`, and
-  concepts. Modules are enabled through the xmake rule `c++.build.modules`.
+- The C++ code uses `export module recurrences;`, `import std;`, `std::print`,
+  `std::format`, `std::ranges`, `std::chrono`, `std::filesystem`, `constexpr`,
+  and designated initializers. Modules are enabled through the xmake rule
+  `c++.build.modules`.
 - On this Linux setup, Clang 23 with libstdc++ 16 needs
   `-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0` to build the `std` module. The benchmark
   does not rely on fortified libc functions.

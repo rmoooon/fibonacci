@@ -66,6 +66,14 @@ plt.rcParams.update(
 
 
 def read_rows() -> dict[str, list[dict[str, str]]]:
+    """Reads the benchmark CSV and groups rows by recurrence.
+
+    Returns:
+        A mapping from recurrence name to its rows, sorted by n.
+
+    Raises:
+        FileNotFoundError: If data/results.csv does not exist.
+    """
     with DATA.open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
     grouped: dict[str, list[dict[str, str]]] = {name: [] for name in SERIES}
@@ -77,6 +85,11 @@ def read_rows() -> dict[str, list[dict[str, str]]]:
 
 
 def style_axis(ax: plt.Axes) -> None:
+    """Applies the shared logarithmic time-axis style.
+
+    Args:
+        ax: Matplotlib axes to configure.
+    """
     ax.set_yscale("log")
     ax.set_xlim(0, 30)
     ax.set_ylim(0.3, 2.5e7)
@@ -97,7 +110,13 @@ def style_axis(ax: plt.Axes) -> None:
     ax.set_ylabel("Tiempo por llamada (ns)")
 
 
-def plot_series(name: str, rows: list[dict[str, str]], output: Path) -> None:
+def plot_series(rows: list[dict[str, str]], output: Path) -> None:
+    """Plots the three implementations for one recurrence.
+
+    Args:
+        rows: CSV rows belonging to the recurrence.
+        output: Destination SVG path.
+    """
     fig, ax = plt.subplots(figsize=(7.1, 3.55), constrained_layout=True)
     style_axis(ax)
 
@@ -123,6 +142,12 @@ def plot_series(name: str, rows: list[dict[str, str]], output: Path) -> None:
 def plot_recursive_comparison(
     grouped: dict[str, list[dict[str, str]]], output: Path
 ) -> None:
+    """Plots the recursive implementations together for comparison.
+
+    Args:
+        grouped: Rows grouped by recurrence name.
+        output: Destination SVG path.
+    """
     fig, ax = plt.subplots(figsize=(7.1, 3.55), constrained_layout=True)
     style_axis(ax)
 
@@ -147,13 +172,18 @@ def plot_recursive_comparison(
 
 
 def main() -> None:
+    """Generates all SVG figures and prints their paths.
+
+    Raises:
+        SystemExit: If the benchmark CSV has not been generated yet.
+    """
     if not DATA.exists():
         raise SystemExit(f"Missing {DATA}. Run first: xmake run tif_recurrences")
     OUT.mkdir(parents=True, exist_ok=True)
     grouped = read_rows()
     for name, rows in grouped.items():
         output = OUT / f"time-{name}.svg"
-        plot_series(name, rows, output)
+        plot_series(rows, output)
         print(f"wrote {output}")
     output = OUT / "time-recursive.svg"
     plot_recursive_comparison(grouped, output)
