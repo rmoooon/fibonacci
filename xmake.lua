@@ -49,12 +49,12 @@ task("plots")
         os.exec("uv run scripts/plot_times.py")
     end)
 
--- xmake doc: benchmark + figures + Typst report.
+-- xmake doc: benchmark + figures + report + slides.
 task("doc")
     set_category("project")
     set_menu {
         usage = "xmake doc",
-        description = "Run the benchmark, generate the figures, and compile the Typst report.",
+        description = "Run the benchmark, generate the figures, and compile the report and slides.",
     }
     on_run(function ()
         os.exec("xmake b -y tif_recurrences")
