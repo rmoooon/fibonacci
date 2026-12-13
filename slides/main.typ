@@ -9,7 +9,7 @@
 
 #show: metropolis-theme.with(
   aspect-ratio: "16-9",
-  align: top,
+  align: left + horizon,
   config-page(
     fill: gradient.linear(rgb("#fdfcf8"), rgb("#eaf2f5"), angle: 125deg),
     background: place(
@@ -68,6 +68,8 @@
   #v(2pt)
   #body
 ]
+
+#let note(body) = text(size: 0.95em, fill: luma(60))[#body]
 
 #slide(config: config-page(
   header: none,
@@ -148,58 +150,52 @@ Para recurrencias lineales con coeficientes constantes, el denominador de $A(x)$
 == Fibonacci
 
 #grid(columns: (1fr, 1fr), gutter: 1.5em)[
-  #definition-box("Recurrencia")[
+  #definition-box("La recurrencia")[
     $
-      F_0 = 0, quad F_1 = 1, quad
-      F_n = F_(n-1) + F_(n-2)
+      F_0 = 0, quad F_1 = 1, quad F_n = F_(n-1) + F_(n-2)
     $
-    $
-      A(x) = x + x A(x) + x^2 A(x)
-    $
+    #v(0.2em)
+    Cada término es la suma de los dos anteriores.
   ]
 ][
-  #result-box("Función generatriz")[
+  #result-box("La función generatriz")[
     $
       A(x) = x/(1 - x - x^2)
-    $
-    $
-      1 - x - x^2 = (1 - phi x)(1 - psi x)
     $
   ]
 ]
 
 #v(0.4em)
-$
-  phi = (1 + sqrt(5))/2, quad psi = (1 - sqrt(5))/2
-$
+#note[
+  Multiplicamos la recurrencia por $x^n$ y sumamos. Las sumas se escriben en términos de $A(x)$ y queda una ecuación algebraica.
+]
 
 == Fibonacci: fórmula de Binet
 
-#result-box("Coeficiente n-ésimo")[
+#note[
+  El denominador se factoriza con las raíces
+  $phi = (1 + sqrt(5))/2$ y $psi = (1 - sqrt(5))/2$.
+]
+
+#v(0.35em)
+#result-box("Fórmula de Binet")[
   $
     F_n = (phi^n - psi^n)/sqrt(5)
   $
 ]
 
 #grid(columns: (1fr, 1fr), gutter: 1.2em)[
-  - $phi$ y $psi$ satisfacen $r^2 = r + 1$.
-  - La combinación lineal cumple la recurrencia.
-  - $F_0 = 0$ y $F_1 = 1$ fijan la solución.
+  - $phi$ y $psi$ cumplen $r^2 = r + 1$.
+  - La combinación lineal satisface la recurrencia.
+  - $F_0$ y $F_1$ fijan la solución.
 ][
   #align(center)[
-    #text(size: 1.15em)[
-      $F_30 = 832\,040$
-    ]
+    #text(size: 1.15em)[$F_30 = 832\,040$]
   ]
 ]
 
-#v(0.5em)
-#definition-box("Verificación")[
-  $phi^2 = phi + 1$ y $psi^2 = psi + 1$, y las condiciones iniciales fijan la combinación.
-]
-
-#v(0.5em)
-#text(size: 0.95em)[
+#v(0.35em)
+#note[
   Como $|psi| < 1$, para $n$ grande se cumple $F_n approx phi^n slash sqrt(5)$.
 ]
 
@@ -212,14 +208,20 @@ $
   $
 ]
 
-$
-  A(x) = x + 5x A(x) - 6x^2 A(x)
-$
+#v(0.35em)
+#note[
+  Al multiplicar por $x^n$ y sumar, la función generatriz se reduce a una fracción con raíces $2$ y $3$.
+]
 
 $
   A(x) = x/((1 - 2x)(1 - 3x))
     = 1/(1 - 3x) - 1/(1 - 2x)
 $
+
+#v(0.2em)
+#note[
+  Cada fracción aporta una serie geométrica: $3^n$ y $2^n$.
+]
 
 #result-box("Solución cerrada")[
   $
@@ -227,8 +229,8 @@ $
   $
 ]
 
-#v(0.4em)
-#text(size: 0.95em)[
+#v(0.35em)
+#note[
   La raíz dominante es $3$; el término $2^n$ es de menor orden.
 ]
 
@@ -240,14 +242,20 @@ $
   $
 ]
 
-$
-  A(x) = 2x A(x) + x/(1 - x)
-$
+#v(0.35em)
+#note[
+  El término $+1$ se absorbe con el cambio $b_n = a_n + 1$: la recurrencia se vuelve geométrica.
+]
 
 $
   A(x) = x/((1 - x)(1 - 2x))
     = 1/(1 - 2x) - 1/(1 - x)
 $
+
+#v(0.2em)
+#note[
+  Las dos fracciones producen las series $2^n$ y $1$.
+]
 
 #result-box("Solución cerrada")[
   $
@@ -255,9 +263,9 @@ $
   $
 ]
 
-#v(0.4em)
-#text(size: 0.95em)[
-  Con $b_n = a_n + 1$, la recurrencia se vuelve geométrica: $b_n = 2b_(n-1)$.
+#v(0.35em)
+#note[
+  Comprobación directa: $b_n = 2b_(n-1)$ con $b_0 = 1$, luego $b_n = 2^n$.
 ]
 
 == Resumen de las soluciones
@@ -267,7 +275,7 @@ $
     columns: (auto, auto, auto),
     stroke: 0.4pt + rgb("#c7d3e0"),
     inset: 0.45em,
-    align: center + horizon,
+    align: left + horizon,
     fill: (x, y) => if y == 0 { rgb("#e8f0f8") } else { white },
     table.header([Recurrencia], [Raíces], [Fórmula cerrada]),
     [Fibonacci], [$phi, psi$], [$F_n = (phi^n - psi^n)/sqrt(5)$],
@@ -283,110 +291,86 @@ $
 
 = Implementación en C++
 
-== Tres implementaciones
+== Tres formas de calcular $F_n$
 
-#grid(columns: (1fr, 1fr), gutter: 1.0em)[
-  ```cpp
-  constexpr U64 FibonacciRecursive(U64 n) {
-      if (n < 2) return n;
-      return FibonacciRecursive(n - 1)
-           + FibonacciRecursive(n - 2);
-  }
+#table(
+  columns: (auto, 1fr, auto),
+  stroke: 0.35pt + rgb("#c7d3e0"),
+  inset: (x: 0.45em, y: 0.32em),
+  align: (left, left, center),
+  fill: (x, y) => if y == 0 { rgb("#e8f0f8") } else { white },
+  table.header([Método], [Idea], [Costo]),
+  [Recursiva], [Repite el mismo cálculo muchas veces.], [$Theta(phi^n)$],
+  [Iterativa], [Avanza de $0$ a $n$ guardando dos valores.], [$Theta(n)$],
+  [Cerrada], [Evalúa la fórmula de Binet.], [$O(1)$],
+)
 
-  constexpr U64 FibonacciIterative(U64 n) {
-      U64 previous = 0, current = 1;
-      for (U64 i = 0; i < n; ++i) {
-          const U64 next = previous + current;
-          previous = current;
-          current = next;
-      }
-      return previous;
-  }
-  ```
-][
-  ```cpp
-  inline U64 FibonacciClosed(U64 n) {
-      constexpr long double kSqrt5 =
-          2.2360679774997896964L;
-      constexpr long double kPhi =
-          (1.0L + kSqrt5) / 2.0L;
-      constexpr long double kPsi =
-          (1.0L - kSqrt5) / 2.0L;
-      const auto x = static_cast<long double>(n);
-      const auto value =
-          (std::pow(kPhi, x) - std::pow(kPsi, x))
-          / kSqrt5;
-      return static_cast<U64>(std::llround(value));
-  }
-  ```
-]
+#v(0.4em)
+```cpp
+U64 FibonacciRecursive(U64 n) {
+    if (n < 2) return n;
+    return FibonacciRecursive(n - 1) + FibonacciRecursive(n - 2);
+}
+```
 
-El mismo patrón se aplica a las tres recurrencias: recursiva, iterativa y cerrada.
-
-#v(0.5em)
-#result-box("Nueve implementaciones")[
-  Tres recurrencias $times$ tres métodos: recursiva, iterativa y fórmula cerrada.
+#v(0.25em)
+#note[
+  El mismo patrón se aplica a las tres recurrencias: $3 times 3 = 9$ implementaciones.
 ]
 
 = Verificación y resultados
 
 == Verificación exacta para $n = 0, ..., 30$
 
-#grid(columns: (1fr, 1.2fr), gutter: 1.2em)[
-  #table(
-    columns: (auto, auto, auto),
-    stroke: 0.35pt + rgb("#c7d3e0"),
-    inset: 0.35em,
-    align: center + horizon,
-    fill: (x, y) => if y == 0 { rgb("#e8f0f8") } else { white },
-    table.header([Recurrencia], [Valores], [Estado]),
-    [Fibonacci], [31/31], [✓],
-    [$5a_(n-1) - 6a_(n-2)$], [31/31], [✓],
-    [$2a_(n-1) + 1$], [31/31], [✓],
-  )
-][
-  #align(center)[
-    #text(size: 1.5em, weight: "bold", fill: accent)[
-      93 / 93 coincidencias
-    ]
-    #v(0.3em)
-    Igualdad entera exacta después del redondeo.
+#align(center)[
+  #text(size: 1.5em, weight: "bold", fill: accent)[
+    93 / 93 coincidencias
   ]
+  #v(0.2em)
+  #text(size: 0.95em)[Igualdad entera exacta después del redondeo.]
 ]
 
-#v(0.3em)
-#table(
-  columns: (auto, auto, auto, auto),
-  stroke: 0.35pt + rgb("#c7d3e0"),
-  inset: (x: 0.3em, y: 0.22em),
-  align: center,
-  fill: (x, y) => if y == 0 { rgb("#e8f0f8") } else { white },
-  table.header([$n$], [$F_n$], [$3^n - 2^n$], [$2^n - 1$]),
-  [0], [0], [0], [0],
-  [1], [1], [1], [1],
-  [2], [1], [5], [3],
-  [3], [2], [19], [7],
-  [4], [3], [65], [15],
-  [5], [5], [211], [31],
-  [10], [55], [58 025], [1 023],
-  [30], [832 040], [205 890 058 352 825], [1 073 741 823],
-)
-
-== Medición
-
-#definition-box("Protocolo")[
-  - Tiempo por llamada, mediana de tres pasadas.
-  - Batching adaptativo hasta acumular al menos 5 ms.
-  - Compilación optimizada; los valores absolutos dependen del equipo.
-]
-
-#v(0.5em)
-#result-box("Lectura")[
-  El análisis se centra en las tendencias y en las diferencias de orden de magnitud.
+#v(0.45em)
+#align(center)[
+  #grid(columns: (auto, auto), gutter: 1.5em, align: horizon)[
+    #table(
+      columns: (auto, auto, auto),
+      stroke: 0.35pt + rgb("#c7d3e0"),
+      inset: 0.35em,
+      align: center + horizon,
+      fill: (x, y) => if y == 0 { rgb("#e8f0f8") } else { white },
+      table.header([Recurrencia], [Valores], [Estado]),
+      [Fibonacci], [31/31], [✓],
+      [$5a_(n-1) - 6a_(n-2)$], [31/31], [✓],
+      [$2a_(n-1) + 1$], [31/31], [✓],
+    )
+  ][
+    #table(
+      columns: (auto, auto, auto, auto),
+      stroke: 0.35pt + rgb("#c7d3e0"),
+      inset: (x: 0.3em, y: 0.22em),
+      align: center,
+      fill: (x, y) => if y == 0 { rgb("#e8f0f8") } else { white },
+      table.header([$n$], [$F_n$], [$3^n - 2^n$], [$2^n - 1$]),
+      [0], [0], [0], [0],
+      [1], [1], [1], [1],
+      [2], [1], [5], [3],
+      [3], [2], [19], [7],
+      [4], [3], [65], [15],
+      [5], [5], [211], [31],
+      [10], [55], [58 025], [1 023],
+      [30], [832 040], [205 890 058 352 825], [1 073 741 823],
+    )
+  ]
 ]
 
 == Fibonacci: tiempo vs $n$
 
+#note[
+  Tiempos por llamada, mediana de tres pasadas; la escala vertical es logarítmica.
+]
+
+#v(0.2em)
 #grid(columns: (1.55fr, 1fr), gutter: 1em)[
   #image("/doc/figures/time-fibonacci.svg", width: 100%)
 ][
@@ -414,7 +398,7 @@ El mismo patrón se aplica a las tres recurrencias: recursiva, iterativa y cerra
   - Iterativa: $Theta(n)$; cerrada: $O(1)$.
   #v(0.4em)
   #text(size: 0.9em)[
-    En $n = 30$: ~3.8–4.3 ms, ~16 ns y ~0.34 µs.
+    En $n = 30$: ~4 ms, ~16 ns, ~0.34 µs.
   ]
 ]
 
@@ -447,7 +431,7 @@ El mismo patrón se aplica a las tres recurrencias: recursiva, iterativa y cerra
     columns: (auto, auto, auto, auto),
     stroke: 0.35pt + rgb("#c7d3e0"),
     inset: (x: 0.4em, y: 0.3em),
-    align: center + horizon,
+    align: left + horizon,
     fill: (x, y) => if y == 0 { rgb("#e8f0f8") } else { white },
     table.header([Recurrencia], [Recursiva], [Iterativa], [Cerrada]),
     [Fibonacci], [$Theta(phi^n)$], [$Theta(n)$], [$O(1)$],
@@ -480,7 +464,7 @@ El mismo patrón se aplica a las tres recurrencias: recursiva, iterativa y cerra
   #definition-box("Resultados")[
     - 93/93 verificaciones exactas.
     - La recursión es exponencial en las recurrencias de segundo orden.
-    - La iterativa es la más rápida para $n <= 30$.
+    - La iterativa gana en el rango estudiado.
     - La cerrada no siempre gana: `pow` es costoso.
   ]
 ]
