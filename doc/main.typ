@@ -1,5 +1,6 @@
 #import "style.typ": *
 
+#set page(header: page-header, footer: page-footer)
 #set heading(numbering: "1.1")
 #set figure(supplement: [Figura])
 
@@ -101,7 +102,7 @@
 #pagebreak()
 #counter(page).update(1)
 
-#heading(numbering: none, outlined: false)[Contenido]
+#heading(numbering: none, outlined: false)[Índice]
 #text(size: 9pt)[
   #outline(title: none, depth: 3, indent: 1.2em)
 ]
@@ -110,15 +111,24 @@
 #let manual-toc-line(title, target) = context {
   let page = counter(page).at(target).first()
   grid(
-    columns: (auto, 1fr, auto),
+    columns: (auto, 1fr, 2.2em),
+    align: (left, left, right),
     text(size: 9pt)[#title],
     box(width: 1fr, repeat[.]),
-    [#h(0.35em)#text(size: 9pt)[#page]],
+    text(size: 9pt)[#page],
   )
 }
 #manual-toc-line([Referencias], <refs>)
 #manual-toc-line([Apéndice A. Verificación completa], <appendix-a>)
 #manual-toc-line([Apéndice B. Código fuente], <appendix-b>)
+
+#pagebreak()
+#heading(numbering: none, outlined: false)[Lista de figuras]
+#outline(title: none, target: figure.where(kind: image), depth: 1)
+
+#v(0.8em)
+#heading(numbering: none, outlined: false)[Lista de tablas]
+#outline(title: none, target: figure.where(kind: table), depth: 1)
 
 #pagebreak()
 
@@ -187,18 +197,20 @@ análisis de algoritmos @graham1994 @wilf1994.
 
 El enunciado no fija las condiciones iniciales de las dos últimas recurrencias.
 Para poder comparar las tres implementaciones se adoptan las condiciones más
-simples que producen sucesiones no triviales:
+simples que producen sucesiones no triviales (véase la @tab-conditions):
 
-#align(center)[
-  #table(
+#table-figure(
+  table(
     columns: (auto, auto, auto),
     ..table-style,
     table.header([Recurrencia], [Condiciones iniciales], [Fórmula cerrada]),
     [Fibonacci], [$F_0 = 0$, $F_1 = 1$], [$F_n = (phi^n - psi^n) / sqrt(5)$],
     [$a_n = 5a_(n-1) - 6a_(n-2)$], [$a_0 = 0$, $a_1 = 1$], [$a_n = 3^n - 2^n$],
     [$a_n = 2a_(n-1) + 1$], [$a_0 = 0$], [$a_n = 2^n - 1$],
-  )
-]
+  ),
+  [Condiciones iniciales y fórmulas cerradas adoptadas.],
+  "tab-conditions",
+)
 
 Las constantes de las fórmulas cerradas dependen de las condiciones iniciales;
 el método es el mismo para cualquier otra elección. Todas las implementaciones
@@ -271,11 +283,11 @@ todas las raíces relevantes son distintas.
 #pagebreak()
 #heading(level: 2)[Del denominador a la fórmula cerrada]
 
-La tabla siguiente resume las funciones generatrices que aparecen en las tres
+La @tab-gf resume las funciones generatrices que aparecen en las tres
 resoluciones:
 
-#align(center)[
-  #table(
+#table-figure(
+  table(
     columns: (auto, auto),
     ..table-style,
     table.header([Sucesión], [Función generatriz]),
@@ -284,8 +296,10 @@ resoluciones:
     [$0, 1, 1, 2, 3, 5, ...$], [$x/(1 - x - x^2)$],
     [$0, 1, 5, 19, 65, ...$], [$x/(1 - 5x + 6x^2)$],
     [$0, 1, 3, 7, 15, ...$], [$x/((1 - x)(1 - 2x))$],
-  )
-]
+  ),
+  [Funciones generatrices de las sucesiones utilizadas.],
+  "tab-gf",
+)
 
 // ---------------------------------------------------------------------------
 // 3. Resolución de las recurrencias
@@ -390,8 +404,8 @@ $a_n = 2^n - 1$. Para $n = 30$: $a_30 = 1\,073\,741\,823$.
 
 #heading(level: 2)[Resumen de las soluciones]
 
-#align(center)[
-  #table(
+#table-figure(
+  table(
     columns: (auto, auto, auto, auto),
     ..table-style,
     table.header(
@@ -406,10 +420,10 @@ $a_n = 2^n - 1$. Para $n = 30$: $a_30 = 1\,073\,741\,823$.
     [$a_n = 3^n - 2^n$],
     [$a_n = 2a_(n-1) + 1$], [$r - 2 = 0$ (homogénea)], [$2$],
     [$a_n = 2^n - 1$],
-  )
-]
-
-#pagebreak()
+  ),
+  [Polinomios característicos, raíces y fórmulas cerradas.],
+  "tab-roots",
+)
 
 // ---------------------------------------------------------------------------
 // 4. Implementación
@@ -463,8 +477,8 @@ fortificadas, por lo que la medida no se ve afectada.
 
 #heading(level: 2)[El módulo de recurrencias]
 
-El módulo `recurrences` exporta las nueve funciones y un concepto que documenta
-el contrato de una implementación. La declaración inicial es:
+El módulo `recurrences` exporta las nueve funciones y las constantes del rango
+de trabajo. La declaración inicial es:
 
 ```cpp
 export module recurrences;
@@ -472,9 +486,9 @@ export module recurrences;
 import std;
 
 export namespace tif {
-    using u64 = std::uint64_t;
-    inline constexpr std::size_t max_n = 30;
-    inline constexpr std::size_t count = max_n + 1;
+    using U64 = std::uint64_t;
+    inline constexpr std::size_t kMaxN = 30;
+    inline constexpr std::size_t kCount = kMaxN + 1;
 ```
 
 #heading(level: 2)[Versiones recursivas]
@@ -483,19 +497,19 @@ Las tres versiones recursivas son traducciones directas de las recurrencias. No
 se usa memoización: el objetivo es observar el costo real del árbol de llamadas.
 
 ```cpp
-[[nodiscard]] constexpr u64 fibonacci_recursive(u64 n) noexcept {
+[[nodiscard]] constexpr U64 FibonacciRecursive(U64 n) noexcept {
     if (n < 2) return n;
-    return fibonacci_recursive(n - 1) + fibonacci_recursive(n - 2);
+    return FibonacciRecursive(n - 1) + FibonacciRecursive(n - 2);
 }
 
-[[nodiscard]] constexpr u64 second_recursive(u64 n) noexcept {
+[[nodiscard]] constexpr U64 SecondRecursive(U64 n) noexcept {
     if (n == 0) return 0;
     if (n == 1) return 1;
-    return 5 * second_recursive(n - 1) - 6 * second_recursive(n - 2);
+    return 5 * SecondRecursive(n - 1) - 6 * SecondRecursive(n - 2);
 }
 
-[[nodiscard]] constexpr u64 third_recursive(u64 n) noexcept {
-    return n == 0 ? 0 : 2 * third_recursive(n - 1) + 1;
+[[nodiscard]] constexpr U64 ThirdRecursive(U64 n) noexcept {
+    return n == 0 ? 0 : 2 * ThirdRecursive(n - 1) + 1;
 }
 ```
 
@@ -505,29 +519,29 @@ Las versiones iterativas mantienen únicamente los dos últimos valores (o el
 último, en la tercera recurrencia), por lo que usan memoria constante.
 
 ```cpp
-[[nodiscard]] constexpr u64 fibonacci_iterative(u64 n) noexcept {
-    u64 previous = 0, current = 1;
-    for (u64 i = 0; i < n; ++i) {
-        const u64 next = previous + current;
+[[nodiscard]] constexpr U64 FibonacciIterative(U64 n) noexcept {
+    U64 previous = 0, current = 1;
+    for (U64 i = 0; i < n; ++i) {
+        const U64 next = previous + current;
         previous = current;
         current = next;
     }
     return previous;
 }
 
-[[nodiscard]] constexpr u64 second_iterative(u64 n) noexcept {
-    u64 previous = 0, current = 1;
-    for (u64 i = 2; i <= n; ++i) {
-        const u64 next = 5 * current - 6 * previous;
+[[nodiscard]] constexpr U64 SecondIterative(U64 n) noexcept {
+    U64 previous = 0, current = 1;
+    for (U64 i = 2; i <= n; ++i) {
+        const U64 next = 5 * current - 6 * previous;
         previous = current;
         current = next;
     }
     return n == 0 ? 0 : current;
 }
 
-[[nodiscard]] constexpr u64 third_iterative(u64 n) noexcept {
-    u64 value = 0;
-    for (u64 i = 0; i < n; ++i) value = 2 * value + 1;
+[[nodiscard]] constexpr U64 ThirdIterative(U64 n) noexcept {
+    U64 value = 0;
+    for (U64 i = 0; i < n; ++i) value = 2 * value + 1;
     return value;
 }
 ```
@@ -539,25 +553,25 @@ x86-64, `long double` tiene 64 bits de mantisa, suficientes para representar con
 exactitud los enteros que aparecen hasta $n = 30$.
 
 ```cpp
-[[nodiscard]] inline u64 fibonacci_closed(u64 n) noexcept {
-    constexpr long double sqrt5 =
+[[nodiscard]] inline U64 FibonacciClosed(U64 n) noexcept {
+    constexpr long double kSqrt5 =
         2.2360679774997896964091736687312762354406183596115257242708972454L;
-    constexpr long double phi = (1.0L + sqrt5) / 2.0L;
-    constexpr long double psi = (1.0L - sqrt5) / 2.0L;
+    constexpr long double kPhi = (1.0L + kSqrt5) / 2.0L;
+    constexpr long double kPsi = (1.0L - kSqrt5) / 2.0L;
     const auto x = static_cast<long double>(n);
-    return static_cast<u64>(
-        std::llround((std::pow(phi, x) - std::pow(psi, x)) / sqrt5));
+    return static_cast<U64>(
+        std::llround((std::pow(kPhi, x) - std::pow(kPsi, x)) / kSqrt5));
 }
 
-[[nodiscard]] inline u64 second_closed(u64 n) noexcept {
+[[nodiscard]] inline U64 SecondClosed(U64 n) noexcept {
     const auto x = static_cast<long double>(n);
-    return static_cast<u64>(
+    return static_cast<U64>(
         std::llround(std::pow(3.0L, x) - std::pow(2.0L, x)));
 }
 
-[[nodiscard]] inline u64 third_closed(u64 n) noexcept {
+[[nodiscard]] inline U64 ThirdClosed(U64 n) noexcept {
     const auto x = static_cast<long double>(n);
-    return static_cast<u64>(std::llround(std::pow(2.0L, x))) - 1;
+    return static_cast<U64>(std::llround(std::pow(2.0L, x))) - 1;
 }
 ```
 
@@ -568,29 +582,28 @@ método se ejecuta un calentamiento y luego se duplica el número de iteraciones
 hasta acumular al menos 5 ms. Se toma la mediana de tres pasadas. El núcleo es:
 
 ```cpp
-template <class F>
-double measure_once(F& function, u64 n) {
-    volatile u64 input = n;
-    auto run = [&](u64 iterations) -> double {
+template <typename Function>
+double MeasureOnce(Function function, U64 n) {
+    volatile U64 input = n;
+    auto run = [&](U64 iterations) -> double {
         const auto start = std::chrono::steady_clock::now();
-        u64 accumulator = 0;
-        for (u64 i = 0; i < iterations; ++i) {
-            u64 value = function(static_cast<u64>(input));
-            keep(value);          // barrier: prevents the call from being optimized away
-            accumulator ^= value;
+        U64 accumulator = 0;
+        for (U64 i = 0; i < iterations; ++i) {
+            accumulator ^= function(input);
         }
+        g_sink ^= accumulator;
         const auto stop = std::chrono::steady_clock::now();
-        black_box ^= accumulator;
         return std::chrono::duration<double, std::nano>(stop - start).count();
     };
-    // ... warm-up and adaptive doubling ...
+    (void)run(1);  // Warm-up.
+    // ... adaptive doubling ...
 }
 ```
 
-`keep` es una barrera `asm volatile` que obliga a materializar el resultado. La
-entrada `volatile` impide que el compilador reutilice un único valor calculado
-fuera del bucle. El programa escribe `data/results.csv` con los valores y los
-tiempos; las gráficas se generan después con Python.
+La entrada `volatile` y el acumulador volátil global impiden que el compilador
+elimine el trabajo medido. No se usan barreras `asm`, de modo que el código es
+más simple y portable. El programa escribe `data/results.csv` con los valores y
+los tiempos; las gráficas se generan después con Python.
 
 #heading(level: 2)[Características de C++23 utilizadas]
 
@@ -598,18 +611,52 @@ El proyecto aprovecha las siguientes características de C++23
 @cppreference2026:
 
 - Módulos: `export module recurrences;` e `import std;` en lugar de cabeceras.
-- `std::expected` para el análisis de argumentos y los errores de escritura.
 - `std::print` y `std::println` para la salida formateada.
 - `std::format` para construir las filas del CSV.
-- `std::span` para recibir `argv` sin perder el tamaño.
 - `std::ranges::sort` para ordenar las muestras de tiempo.
 - `std::chrono::steady_clock` para medir intervalos.
-- `concepts`, `constexpr`, `[[nodiscard]]` y `noexcept` en el módulo.
-- `std::filesystem` para crear el directorio de salida.
+- `constexpr`, `[[nodiscard]]` y `noexcept` en el módulo.
+- `std::filesystem` para crear el directorio de datos.
+- `std::array` y `std::string_view` para las estructuras del benchmark.
 - Inicializadores designados para construir las series experimentales.
 
-El código completo del módulo se incluye en el apéndice B. El resto del
-`main.cpp` es infraestructura de línea de comandos y escritura de archivos.
+El código completo del módulo se incluye en el apéndice B. El `main.cpp`
+coordina la evaluación, la escritura del CSV y el resumen por consola.
+
+#heading(level: 2)[Convenciones de código y documentación]
+
+El proyecto adopta las convenciones de nomenclatura y documentación de la
+Google C++ Style Guide @googlecpp2026 y de la Google Python Style Guide
+@googlepython2026. La @tab-conventions resume las reglas aplicadas.
+
+#table-figure(
+  table(
+    columns: (auto, auto, auto),
+    ..table-style,
+    table.header([Elemento], [Convención], [Ejemplo]),
+    [Tipos y clases], [PascalCase], [`Series`],
+    [Funciones C++], [PascalCase], [`FibonacciRecursive`],
+    [Variables y parámetros], [snake_case], [`previous_value`],
+    [Constantes], [`k` + PascalCase], [`kMaxN`],
+    [Campos de struct], [snake_case], [`time_recursive`],
+    [Archivos], [snake_case], [`plot_times.py`],
+    [Documentación C++], [Doxygen], [`/// @brief ...`],
+    [Documentación Python], [Docstring estilo Google], [`"""... Args: ..."""`],
+  ),
+  [Convenciones de nomenclatura y documentación.],
+  "tab-conventions",
+)
+
+En C++ no existen *docstrings* como en Python. Para documentar la API se usan
+comentarios Doxygen con `@brief`, `@param`, `@return` y `@note`; cada función
+exportada del módulo tiene su bloque correspondiente. En Python, el script de
+gráficas usa *docstrings* estilo Google con secciones `Args`, `Returns` y
+`Raises`, además de anotaciones de tipo.
+
+La nomenclatura sigue Google C++ Style: tipos y funciones en PascalCase,
+variables y parámetros en snake_case, constantes con prefijo `k` y miembros de
+struct en snake_case. El formateo se aplica con `clang-format`, y `clangd` usa
+la base de datos generada por `xmake clangd`.
 
 // ---------------------------------------------------------------------------
 // 5. Verificación
@@ -625,8 +672,8 @@ s.match[n] = s.recursive[n] == s.iterative[n]
           and s.iterative[n] == s.closed[n];
 ```
 
-La tabla siguiente resume el resultado. Las columnas "Valores" y "Coincidencias"
-se calculan a partir del CSV generado por el programa.
+La @tab-verification resume el resultado. Las columnas "Valores" y
+"Coincidencias" se calculan a partir del CSV generado por el programa.
 
 #let summary-rows = (
   ("Fibonacci", "fibonacci"),
@@ -639,13 +686,15 @@ se calculan a partir del CSV generado por el programa.
   (label, [0–30], [#rs.len()], [#matches], if matches == rs.len() [✓] else [✗])
 }).flatten()
 
-#align(center)[
-  #tight-table(
+#table-figure(
+  tight-table(
     columns: (auto, auto, auto, auto, auto),
     header: ([Recurrencia], [$n$], [Valores], [Coincidencias], [Estado]),
     rows: summary-rows,
-  )
-]
+  ),
+  [Resumen de la verificación para $n = 0, ..., 30$.],
+  "tab-verification",
+)
 
 #v(0.3em)
 #text(size: 9pt, style: "italic")[
@@ -655,7 +704,7 @@ se calculan a partir del CSV generado por el programa.
 
 #heading(level: 2)[Valores de las sucesiones]
 
-La tabla muestra los primeros valores. Las tres implementaciones producen
+La @tab-values muestra los primeros valores. Las tres implementaciones producen
 exactamente el mismo número en cada fila; por eso se muestra un solo valor por
 sucesión.
 
@@ -666,13 +715,15 @@ sucesión.
   ([#n], [#f.recursive], [#s.recursive], [#t.recursive])
 }).flatten()
 
-#align(center)[
-  #tight-table(
+#table-figure(
+  tight-table(
     columns: (auto, auto, auto, auto),
     header: ([$n$], [$F_n$], [$a_n = 3^n - 2^n$], [$a_n = 2^n - 1$]),
     rows: sample-rows,
-  )
-]
+  ),
+  [Primeros valores de las tres sucesiones.],
+  "tab-values",
+)
 
 #heading(level: 2)[Precisión numérica de las fórmulas cerradas]
 
@@ -796,8 +847,10 @@ lineal. Este contraste es el resultado central del análisis experimental.
   )
 }).flatten()
 
-#align(center)[
-  #tight-table(
+La @tab-times compara los tiempos en el extremo superior del rango estudiado.
+
+#table-figure(
+  tight-table(
     columns: (auto, auto, auto, auto, auto, auto),
     header: (
       [Recurrencia],
@@ -808,8 +861,10 @@ lineal. Este contraste es el resultado central del análisis experimental.
       [Rec./iter.],
     ),
     rows: time-rows,
-  )
-]
+  ),
+  [Tiempos por llamada en $n = 30$, mediana de tres pasadas.],
+  "tab-times",
+)
 
 #v(0.3em)
 #text(size: 9pt, style: "italic")[
@@ -845,8 +900,11 @@ recursiva podría desbordarla.
 
 #heading[Complejidad computacional]
 
-#align(center)[
-  #table(
+La @tab-complexity resume el costo temporal y espacial de las nueve
+implementaciones.
+
+#table-figure(
+  table(
     columns: (auto, auto, auto, auto, auto),
     ..table-style,
     table.header(
@@ -868,8 +926,10 @@ recursiva podría desbordarla.
     [Recursiva], [$Theta(n)$], [$Theta(n)$], [31],
     [Iterativa], [$Theta(n)$], [$Theta(1)$], [—],
     [Cerrada], [$O(1)$], [$Theta(1)$], [—],
-  )
-]
+  ),
+  [Complejidad temporal y espacial de las implementaciones.],
+  "tab-complexity",
+)
 
 #v(0.3em)
 #text(size: 9pt, style: "italic")[
@@ -929,8 +989,8 @@ para separar el efecto del algoritmo del efecto de la implementación.
 #pagebreak()
 #heading(numbering: none, outlined: false)[Apéndice A. Verificación completa] <appendix-a>
 
-Las tablas siguientes contienen las 31 filas de cada recurrencia. La columna
-"✓" indica que las tres implementaciones produjeron el mismo valor.
+Las tablas de este apéndice contienen las 31 filas de cada recurrencia. La
+columna "✓" indica que las tres implementaciones produjeron el mismo valor.
 
 #let verification-table(name) = {
   let rs = rows(name)
@@ -949,15 +1009,27 @@ Las tablas siguientes contienen las 31 filas de cada recurrencia. La columna
 }
 
 #heading(level: 2, numbering: none, outlined: false)[A.1 Fibonacci]
-#text(size: 8pt)[#verification-table("fibonacci")]
+#table-figure(
+  text(size: 8pt)[#verification-table("fibonacci")],
+  [Verificación completa de Fibonacci ($n = 0, ..., 30$).],
+  "tab-a1",
+)
 
 #pagebreak()
 #heading(level: 2, numbering: none, outlined: false)[A.2 $a_n = 5a_(n-1) - 6a_(n-2)$]
-#text(size: 8pt)[#verification-table("second")]
+#table-figure(
+  text(size: 8pt)[#verification-table("second")],
+  [Verificación completa de $a_n = 5a_(n-1) - 6a_(n-2)$ ($n = 0, ..., 30$).],
+  "tab-a2",
+)
 
 #pagebreak()
 #heading(level: 2, numbering: none, outlined: false)[A.3 $a_n = 2a_(n-1) + 1$]
-#text(size: 8pt)[#verification-table("third")]
+#table-figure(
+  text(size: 8pt)[#verification-table("third")],
+  [Verificación completa de $a_n = 2a_(n-1) + 1$ ($n = 0, ..., 30$).],
+  "tab-a3",
+)
 
 #pagebreak()
 #heading(numbering: none, outlined: false)[Apéndice B. Código fuente] <appendix-b>

@@ -17,17 +17,25 @@
 #set page(
   paper: "a4",
   margin: (x: 2.2cm, top: 2.45cm, bottom: 2.2cm),
-  header: context {
-    set text(size: 8pt, fill: luma(110))
-    align(right)[Funciones generatrices · Grupo 1]
-    v(-0.35em)
-    line(length: 100%, stroke: 0.35pt + luma(205))
-  },
-  footer: context {
-    set text(size: 8.5pt, fill: luma(95))
-    align(center)[#counter(page).display("1 / 1", both: true)]
-  },
 )
+
+// Header and footer are applied from main.typ so that they are re-evaluated
+// correctly after the unnumbered cover page.
+#let page-header = context {
+  set text(size: 8pt, fill: luma(105))
+  grid(
+    columns: (1fr, auto),
+    [Análisis de Algoritmos],
+    [Funciones generatrices · Grupo 1],
+  )
+  v(-0.25em)
+  line(length: 100%, stroke: 0.35pt + luma(205))
+}
+
+#let page-footer = context {
+  set text(size: 8.5pt, fill: luma(95))
+  align(center)[Página #counter(page).display("1 de 1", both: true)]
+}
 
 #set text(
   lang: "es",
@@ -45,13 +53,13 @@
   above: 1.6em,
   below: 1.0em,
 )[
-  #text(size: 16pt, weight: "bold", fill: accent)[#it]
+  #text(size: 15pt, weight: "bold", fill: accent)[#it]
 ]
 #show heading.where(level: 2): it => block(
   above: 1.3em,
   below: 0.7em,
 )[
-  #text(size: 12.5pt, weight: "bold", fill: accent2)[#it]
+  #text(size: 12pt, weight: "bold", fill: accent2)[#it]
 ]
 #show heading.where(level: 3): it => block(
   above: 1.0em,
@@ -64,6 +72,7 @@
 #show table: set par(justify: false, leading: 0.55em)
 #show table: it => block(breakable: false, it)
 #show figure: set block(breakable: false)
+#show figure.where(kind: table): set figure.caption(position: top)
 #show outline.entry: set text(size: 9.2pt)
 #show figure.caption: set text(size: 9pt, style: "italic")
 #show raw: set text(size: 7.8pt)
@@ -109,3 +118,8 @@
   table.header(repeat: true, ..header),
   ..rows,
 )
+
+#let table-figure(body, caption, label-name) = {
+  set figure.caption(position: top)
+  [#figure(kind: table, supplement: [Tabla], caption: caption, body) #label(label-name)]
+}
