@@ -5,7 +5,7 @@ namespace {
 
 using tif::U64;
 
-/// Sumidero volátil que evita que el optimizador elimine el trabajo medido.
+/// Sumidero volátil que evita que el optimizador elimine el trabajo medido
 volatile U64 g_sink = 0;
 
 struct Series {
@@ -19,10 +19,14 @@ struct Series {
     std::array<bool, tif::kCount> match{};
 };
 
-/// @brief Ejecuta un lote de medición y devuelve el tiempo total en nanosegundos.
-/// @param function Función que se va a medir.
-/// @param n Argumento que se pasa a la función.
-/// @return Tiempo total transcurrido durante el lote.
+/// Ejecuta un lote de medición y devuelve el tiempo total en nanosegundos
+///
+/// Repite la llamada hasta acumular el tiempo objetivo. La entrada volátil y
+/// el sumidero global evitan que el compilador elimine el cálculo
+///
+/// @param function función que se va a medir
+/// @param n argumento que recibe la función
+/// @return tiempo total del lote en nanosegundos
 template <typename Function> [[nodiscard]] double MeasureOnce(Function function, U64 n) {
     volatile U64 input = n;
 
@@ -37,7 +41,7 @@ template <typename Function> [[nodiscard]] double MeasureOnce(Function function,
         return std::chrono::duration<double, std::nano>(stop - start).count();
     };
 
-    (void)run(1); // Calentamiento.
+    (void)run(1); // Calentamiento
 
     constexpr double kTargetNs = 5'000'000.0;
     U64 iterations = 1;
@@ -52,10 +56,14 @@ template <typename Function> [[nodiscard]] double MeasureOnce(Function function,
     return elapsed / static_cast<double>(iterations);
 }
 
-/// @brief Mide una función tres veces y devuelve la mediana.
-/// @param function Función que se va a medir.
-/// @param n Argumento que se pasa a la función.
-/// @return Tiempo mediano por llamada en nanosegundos.
+/// Mide una función tres veces y devuelve la mediana
+///
+/// La mediana reduce el efecto de picos aislados causados por el sistema
+/// operativo o por la frecuencia del procesador
+///
+/// @param function función que se va a medir
+/// @param n argumento que recibe la función
+/// @return tiempo mediano por llamada en nanosegundos
 template <typename Function> [[nodiscard]] double Measure(Function function, U64 n) {
     std::array<double, 3> samples{};
     for (double& sample : samples) {
@@ -65,11 +73,15 @@ template <typename Function> [[nodiscard]] double Measure(Function function, U64
     return samples[1];
 }
 
-/// @brief Rellena una serie con valores, indicadores de coincidencia y tiempos.
-/// @param series Serie que se va a rellenar.
-/// @param recursive Implementación recursiva.
-/// @param iterative Implementación iterativa.
-/// @param closed Implementación con fórmula cerrada.
+/// Rellena una serie con los valores de las tres implementaciones
+///
+/// También guarda si los resultados coinciden y cuánto tarda cada método para
+/// cada valor de n
+///
+/// @param series serie que se va a rellenar
+/// @param recursive implementación recursiva
+/// @param iterative implementación iterativa
+/// @param closed implementación con fórmula cerrada
 template <typename R, typename I, typename C>
 void Evaluate(Series& series, R recursive, I iterative, C closed) {
     for (std::size_t n = 0; n < tif::kCount; ++n) {
@@ -86,15 +98,19 @@ void Evaluate(Series& series, R recursive, I iterative, C closed) {
     }
 }
 
-/// @brief Escribe las mediciones en un archivo CSV.
-/// @param path Ruta de destino.
-/// @param all Series que se van a exportar.
-/// @return true si la escritura fue correcta; false en caso contrario.
+/// Escribe los valores y tiempos medidos en un archivo CSV
+///
+/// El archivo se usa después para generar las gráficas y las tablas del
+/// informe
+///
+/// @param path ruta de destino
+/// @param all series que se van a exportar
+/// @return true si la escritura termina correctamente
 [[nodiscard]] bool WriteCsv(const char* path, const std::array<Series, 3>& all) {
     std::filesystem::create_directories("data");
     std::ofstream output(path);
     if (!output) {
-        std::println(std::cerr, "error: could not open {}", path);
+        std::println(std::cerr, "error: no se pudo abrir {}", path);
         return false;
     }
 
@@ -112,15 +128,16 @@ void Evaluate(Series& series, R recursive, I iterative, C closed) {
     return true;
 }
 
-/// @brief Imprime un resumen breve de verificación y tiempos.
-/// @param all Series que se van a resumir.
+/// Imprime un resumen de la verificación y de los tiempos en n = 30
+///
+/// @param all series que se van a resumir
 void PrintSummary(const std::array<Series, 3>& all) {
     std::size_t matches = 0;
     std::size_t total = 0;
 
-    std::println("Verification of the three implementations (n = 0..{})", tif::kMaxN);
-    std::println("{:<12} {:>10} {:>14} {:>14} {:>14}", "series", "n", "recursive", "iterative",
-                 "closed");
+    std::println("Verificación de las tres implementaciones (n = 0..{})", tif::kMaxN);
+    std::println("{:<12} {:>10} {:>14} {:>14} {:>14}", "serie", "n", "recursiva", "iterativa",
+                 "cerrada");
     for (const Series& series : all) {
         constexpr std::size_t kLast = tif::kMaxN;
         std::println("{:<12} {:>10} {:>14} {:>14} {:>14}", series.name, kLast,
@@ -132,10 +149,10 @@ void PrintSummary(const std::array<Series, 3>& all) {
             }
         }
     }
-    std::println("\nMatches: {}/{}", matches, total);
-    std::println("Times (n = {}), in ns per call:", tif::kMaxN);
+    std::println("\nCoincidencias: {}/{}", matches, total);
+    std::println("Tiempos (n = {}), en ns por llamada:", tif::kMaxN);
     for (const Series& series : all) {
-        std::println("  {:<10} rec = {:>12.1f}   iter = {:>8.1f}   closed = {:>8.1f}", series.name,
+        std::println("  {:<10} rec = {:>12.1f}   iter = {:>8.1f}   cerrada = {:>8.1f}", series.name,
                      series.time_recursive[tif::kMaxN], series.time_iterative[tif::kMaxN],
                      series.time_closed[tif::kMaxN]);
     }
@@ -159,6 +176,6 @@ int main() {
     if (!WriteCsv("data/results.csv", all)) {
         return 1;
     }
-    std::println("CSV written to data/results.csv");
+    std::println("CSV escrito en data/results.csv");
     return 0;
 }
