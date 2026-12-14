@@ -459,7 +459,7 @@ U64 FibonacciRecursive(U64 n) {
 
 = Conclusiones
 
-== Hallazgos y trabajo futuro
+== Hallazgos
 
 #grid(columns: (1fr, 1fr), gutter: 1.3em)[
   #definition-box("Método")[
@@ -476,10 +476,6 @@ U64 FibonacciRecursive(U64 n) {
   ]
 ]
 
-#v(0.4em)
-#result-box("Trabajo futuro")[
-  Exponenciación rápida, duplicación de Fibonacci, matrices, precisión arbitraria y medición con contadores de hardware.
-]
 
 #slide(title: [Referencias])[
   #text(size: 0.78em)[
