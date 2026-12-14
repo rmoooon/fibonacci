@@ -298,31 +298,89 @@ Para recurrencias lineales con coeficientes constantes, el denominador de $A(x)$
 
 = Implementación en C++
 
-== Tres formas de calcular $F_n$
+== Versión recursiva e iterativa
 
-#table(
-  columns: (auto, 1fr, auto),
-  stroke: 0.35pt + rgb("#c7d3e0"),
-  inset: (x: 0.45em, y: 0.32em),
-  align: (left, left, center),
-  fill: (x, y) => if y == 0 { rgb("#e8f0f8") } else { white },
-  table.header([Método], [Idea], [Costo]),
-  [Recursiva], [Repite el mismo cálculo muchas veces.], [$Theta(phi^n)$],
-  [Iterativa], [Avanza de $0$ a $n$ guardando dos valores.], [$Theta(n)$],
-  [Cerrada], [Evalúa la fórmula de Binet.], [$O(1)$],
-)
+#grid(columns: (1fr, 1fr), gutter: 1.2em)[
+  #text(weight: "bold", fill: accent)[Recursiva]
 
-#v(0.4em)
-```cpp
-U64 FibonacciRecursive(U64 n) {
-    if (n < 2) return n;
-    return FibonacciRecursive(n - 1) + FibonacciRecursive(n - 2);
-}
-```
+  ```cpp
+  U64 FibonacciRecursive(U64 n) {
+      if (n < 2) return n;
+      return FibonacciRecursive(n - 1)
+           + FibonacciRecursive(n - 2);
+  }
+  ```
 
-#v(0.25em)
+  #note[
+    Baja por el árbol de llamadas y repite muchos subproblemas. Su costo es $Theta(phi^n)$.
+  ]
+][
+  #text(weight: "bold", fill: accent)[Iterativa]
+
+  ```cpp
+  U64 FibonacciIterative(U64 n) {
+      U64 previous = 0, current = 1;
+      for (U64 i = 0; i < n; ++i) {
+          const U64 next = previous + current;
+          previous = current;
+          current = next;
+      }
+      return previous;
+  }
+  ```
+
+  #note[
+    Avanza de $0$ a $n$ guardando solo dos valores. Su costo es $Theta(n)$ y usa memoria constante.
+  ]
+]
+
+== Versión con fórmula cerrada
+
+#grid(columns: (1.3fr, 1fr), gutter: 1.2em)[
+  ```cpp
+  U64 FibonacciClosed(U64 n) {
+      constexpr long double kSqrt5 =
+          2.2360679774997896964L;
+      constexpr long double kPhi = (1.0L + kSqrt5) / 2.0L;
+      constexpr long double kPsi = (1.0L - kSqrt5) / 2.0L;
+      const auto x = static_cast<long double>(n);
+      const auto value =
+          (std::pow(kPhi, x) - std::pow(kPsi, x)) / kSqrt5;
+      return static_cast<U64>(std::llround(value));
+  }
+  ```
+][
+  #definition-box("Qué hace")[
+    - Usa la fórmula de Binet
+    - Evalúa las potencias con `pow`
+    - Redondea al entero más cercano
+  ]
+]
+
+#v(0.35em)
 #note[
-  El mismo patrón se aplica a las tres recurrencias: $3 times 3 = 9$ implementaciones.
+  Es $O(1)$ en operaciones matemáticas, pero `pow` y el redondeo tienen un costo real.
+]
+
+== Las nueve implementaciones
+
+#align(center)[
+  #table(
+    columns: (auto, auto, auto, auto),
+    stroke: 0.35pt + rgb("#c7d3e0"),
+    inset: (x: 0.35em, y: 0.28em),
+    align: (left, center, center, center),
+    fill: (x, y) => if y == 0 { rgb("#e8f0f8") } else { white },
+    table.header([Recurrencia], [Recursiva], [Iterativa], [Cerrada]),
+    [Fibonacci], [`FibonacciRecursive`], [`FibonacciIterative`], [`FibonacciClosed`],
+    [$5a_(n-1) - 6a_(n-2)$], [`SecondRecursive`], [`SecondIterative`], [`SecondClosed`],
+    [$2a_(n-1) + 1$], [`ThirdRecursive`], [`ThirdIterative`], [`ThirdClosed`],
+  )
+]
+
+#v(0.45em)
+#note[
+  Cada fila es una recurrencia y cada columna una versión. En la presentación se muestra el código de Fibonacci; las otras dos siguen exactamente el mismo patrón.
 ]
 
 = Verificación y resultados
