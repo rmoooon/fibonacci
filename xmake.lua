@@ -54,7 +54,7 @@ task("doc")
     set_category("project")
     set_menu {
         usage = "xmake doc",
-        description = "Run the benchmark, generate the figures, and compile the report and slides.",
+        description = "Run the benchmark, generate the figures, and compile the report, slides, and guide.",
     }
     on_run(function ()
         os.exec("xmake b -y tif_recurrences")
@@ -64,6 +64,8 @@ task("doc")
         os.cp("build/TIF-Grupo1.pdf", "TIF-Grupo1.pdf")
         os.exec("typst compile --root . --font-path slides/fonts slides/main.typ build/TIF-Grupo1-Slides.pdf")
         os.cp("build/TIF-Grupo1-Slides.pdf", "TIF-Grupo1-Slides.pdf")
+        os.exec("typst compile --root . doc/guia.typ build/TIF-Grupo1-Guia-Exposicion.pdf")
+        os.cp("build/TIF-Grupo1-Guia-Exposicion.pdf", "TIF-Grupo1-Guia-Exposicion.pdf")
     end)
 
 -- xmake slides: compile the Touying Beamer-style deck.
@@ -76,6 +78,18 @@ task("slides")
     on_run(function ()
         os.exec("typst compile --root . --font-path slides/fonts slides/main.typ build/TIF-Grupo1-Slides.pdf")
         os.cp("build/TIF-Grupo1-Slides.pdf", "TIF-Grupo1-Slides.pdf")
+    end)
+
+-- xmake guide: compile the presenter guide.
+task("guide")
+    set_category("project")
+    set_menu {
+        usage = "xmake guide",
+        description = "Compile the detailed presenter guide.",
+    }
+    on_run(function ()
+        os.exec("typst compile --root . doc/guia.typ build/TIF-Grupo1-Guia-Exposicion.pdf")
+        os.cp("build/TIF-Grupo1-Guia-Exposicion.pdf", "TIF-Grupo1-Guia-Exposicion.pdf")
     end)
 
 -- xmake clangd: compilation database for clangd/LSP.

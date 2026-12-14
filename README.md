@@ -16,14 +16,17 @@
 <h1 align="center">Funciones generatrices y análisis de recurrencias</h1>
 
 <p align="center">
-  Informe y diapositivas del curso <strong>Análisis de Algoritmos</strong> · Grupo 1
+  Informe, diapositivas y guía de exposición del curso
+  <strong>Análisis de Algoritmos</strong> · Grupo 1
 </p>
 
 <p align="center">
   <a href="TIF-Grupo1.pdf">Informe PDF</a> ·
   <a href="TIF-Grupo1-Slides.pdf">Diapositivas PDF</a> ·
+  <a href="TIF-Grupo1-Guia-Exposicion.pdf">Guía de exposición</a> ·
   <a href="doc/main.typ">Fuente del informe</a> ·
-  <a href="slides/main.typ">Fuente de las diapositivas</a>
+  <a href="slides/main.typ">Fuente de las diapositivas</a> ·
+  <a href="doc/guia.typ">Fuente de la guía</a>
 </p>
 
 ---
@@ -72,6 +75,7 @@ con Typst y las diapositivas con Touying, usando una estética Beamer.
 |---|---|---|
 | Informe | [TIF-Grupo1.pdf](TIF-Grupo1.pdf) | [doc/main.typ](doc/main.typ) |
 | Diapositivas | [TIF-Grupo1-Slides.pdf](TIF-Grupo1-Slides.pdf) | [slides/main.typ](slides/main.typ) |
+| Guía de exposición | [TIF-Grupo1-Guia-Exposicion.pdf](TIF-Grupo1-Guia-Exposicion.pdf) | [doc/guia.typ](doc/guia.typ) |
 | Datos del benchmark | [data/results.csv](data/results.csv) | [src/main.cpp](src/main.cpp) |
 | Figuras | [doc/figures](doc/figures) | [scripts/plot_times.py](scripts/plot_times.py) |
 
@@ -102,7 +106,7 @@ xmake run tif_recurrences
 # Genera las figuras
 xmake plots
 
-# Genera el informe y las diapositivas
+# Genera el informe, las diapositivas y la guía
 xmake doc
 ```
 
@@ -111,6 +115,7 @@ Salidas principales
 ```text
 TIF-Grupo1.pdf
 TIF-Grupo1-Slides.pdf
+TIF-Grupo1-Guia-Exposicion.pdf
 ```
 
 ## Tareas de xmake
@@ -121,8 +126,9 @@ TIF-Grupo1-Slides.pdf
 | `xmake run tif_recurrences` | Ejecuta el benchmark y escribe el CSV |
 | `xmake bench` | Compila y ejecuta el benchmark |
 | `xmake plots` | Genera las figuras SVG con `uv` y matplotlib |
-| `xmake doc` | Ejecuta todo el flujo y genera informe y diapositivas |
+| `xmake doc` | Ejecuta todo el flujo y genera informe, diapositivas y guía |
 | `xmake slides` | Compila solo las diapositivas |
+| `xmake guide` | Compila solo la guía de exposición |
 | `xmake clangd` | Genera `compile_commands.json` para clangd |
 | `xmake format` | Aplica `clang-format` a las fuentes C++ |
 
@@ -142,6 +148,7 @@ TIF/
 │   ├── main.typ              informe en español
 │   ├── style.typ             diseño de página y bloques
 │   ├── refs.bib              referencias
+│   ├── guia.typ              guía de exposición
 │   └── figures/              figuras SVG
 ├── slides/
 │   ├── main.typ              diapositivas Beamer con Touying
