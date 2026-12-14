@@ -135,6 +135,30 @@
   El objetivo es obtener una fórmula cerrada y comparar su costo con las versiones recursiva e iterativa.
 ]
 
+== ¿Qué es una función generatriz?
+
+#definition-box("Definición")[
+  $
+    A(x) = a_0 + a_1 x + a_2 x^2 + ... = sum_(n >= 0) a_n x^n
+  $
+  La sucesión $(a_n)$ queda codificada en los coeficientes de una serie formal.
+]
+
+#grid(columns: (1fr, 1fr), gutter: 1.2em)[
+  #result-box("Serie base")[
+    $1/(1 - x) = 1 + x + x^2 + ...$
+  ]
+][
+  #result-box([Serie con razón $a$])[
+    $1/(1 - a x) = 1 + a x + a^2 x^2 + ...$
+  ]
+]
+
+#v(0.35em)
+#note[
+  Si una recurrencia se transforma en una expresión como $1/(1 - r x)$, el coeficiente de $x^n$ es $r^n$.
+]
+
 == Método general
 
 #definition-box("Pasos del método")[
@@ -279,15 +303,15 @@ Para recurrencias lineales con coeficientes constantes, el denominador de $A(x)$
 
 #align(center)[
   #table(
-    columns: (auto, auto, auto),
+    columns: (auto, auto, auto, auto),
     stroke: 0.4pt + rgb("#c7d3e0"),
     inset: 0.45em,
-    align: left + horizon,
+    align: center + horizon,
     fill: (x, y) => if y == 0 { rgb("#e8f0f8") } else { white },
-    table.header([Recurrencia], [Raíces], [Fórmula cerrada]),
-    [Fibonacci], [$phi, psi$], [$F_n = (phi^n - psi^n)/sqrt(5)$],
-    [$a_n = 5a_(n-1) - 6a_(n-2)$], [$2, 3$], [$a_n = 3^n - 2^n$],
-    [$a_n = 2a_(n-1) + 1$], [$2$], [$a_n = 2^n - 1$],
+    table.header([Recurrencia], [Condiciones], [Raíces], [Fórmula cerrada]),
+    [Fibonacci], [$F_0=0, F_1=1$], [$phi, psi$], [$F_n = (phi^n - psi^n)/sqrt(5)$],
+    [$a_n = 5a_(n-1) - 6a_(n-2)$], [$a_0=0, a_1=1$], [$2, 3$], [$a_n = 3^n - 2^n$],
+    [$a_n = 2a_(n-1) + 1$], [$a_0=0$], [$2$], [$a_n = 2^n - 1$],
   )
 ]
 
@@ -534,6 +558,72 @@ Para recurrencias lineales con coeficientes constantes, el denominador de $A(x)$
   ]
 ]
 
+
+#slide(title: [Apéndice · Segunda recurrencia])[
+  #grid(columns: (1fr, 1fr), gutter: 1.1em)[
+    ```cpp
+    constexpr U64 SecondRecursive(U64 n) {
+        if (n == 0) return 0;
+        if (n == 1) return 1;
+        return 5 * SecondRecursive(n - 1)
+             - 6 * SecondRecursive(n - 2);
+    }
+
+    constexpr U64 SecondIterative(U64 n) {
+        U64 previous = 0, current = 1;
+        for (U64 i = 2; i <= n; ++i) {
+            const U64 next = 5 * current - 6 * previous;
+            previous = current;
+            current = next;
+        }
+        return n == 0 ? 0 : current;
+    }
+    ```
+  ][
+    ```cpp
+    inline U64 SecondClosed(U64 n) {
+        const auto x = static_cast<long double>(n);
+        return static_cast<U64>(
+            std::llround(std::pow(3.0L, x)
+                       - std::pow(2.0L, x)));
+    }
+    ```
+
+    #note[
+      Las tres versiones se comparan para cada valor de $n$ en la verificación.
+    ]
+  ]
+]
+
+#slide(title: [Apéndice · Tercera recurrencia])[
+  #grid(columns: (1fr, 1fr), gutter: 1.1em)[
+    ```cpp
+    constexpr U64 ThirdRecursive(U64 n) {
+        return n == 0 ? 0 : 2 * ThirdRecursive(n - 1) + 1;
+    }
+
+    constexpr U64 ThirdIterative(U64 n) {
+        U64 value = 0;
+        for (U64 i = 0; i < n; ++i) {
+            value = 2 * value + 1;
+        }
+        return value;
+    }
+    ```
+  ][
+    ```cpp
+    inline U64 ThirdClosed(U64 n) {
+        const auto x = static_cast<long double>(n);
+        return static_cast<U64>(
+            std::llround(std::pow(2.0L, x))) - 1;
+    }
+    ```
+
+    #note[
+      El mismo patrón se repite para las tres recurrencias y los tres métodos.
+    ]
+  ]
+]
 
 #slide(title: [Referencias])[
   #text(size: 0.78em)[
