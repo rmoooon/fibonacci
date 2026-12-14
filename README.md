@@ -1,19 +1,19 @@
-# Generating Functions and Recurrence Analysis
+# Funciones generatrices y análisis de recurrencias
 
-Course project for **Análisis de Algoritmos** (Group 1). The report explains the
-ordinary generating function method and applies it to three recurrences:
+Proyecto del curso **Análisis de Algoritmos** (Grupo 1). El informe explica el
+método de las funciones generatrices ordinarias y lo aplica a tres recurrencias
 
 - Fibonacci: `F(n) = F(n-1) + F(n-2)`
 - `a(n) = 5a(n-1) - 6a(n-2)`
 - `a(n) = 2a(n-1) + 1`
 
-Each recurrence is implemented in C++23 in three forms: recursive, iterative,
-and closed form. The program verifies that all three agree for `n = 0..30`,
-measures the execution time, and writes `data/results.csv`. Python (`uv` +
-matplotlib) turns the CSV into SVG figures, Typst builds the Spanish report, and
-Touying builds a Beamer-style slide deck.
+Cada recurrencia está implementada en C++ en tres versiones: recursiva,
+iterativa y con fórmula cerrada. El programa comprueba que las tres coinciden
+para `n = 0..30`, mide el tiempo de ejecución y genera `data/results.csv`.
+Python con `uv` y matplotlib convierte el CSV en figuras SVG. Typst genera el
+informe y Touying las diapositivas tipo Beamer.
 
-## Authors
+## Integrantes
 
 - Enao Vilca Roberto Carlos
 - Montañez Pacco Roni Ezequiel
@@ -22,105 +22,105 @@ Touying builds a Beamer-style slide deck.
 - Coloma Yujra Riki Santher
 - Taipe Huanca Christian Luis
 
-## Requirements
+## Requisitos
 
 - xmake 3.x
-- Clang with C++23 modules support
-- Typst 0.15 or newer
-- Touying 0.8.1 (downloaded by Typst)
+- Clang con soporte de módulos C++23
+- Typst 0.15 o superior
+- Touying 0.8.1, descargado por Typst
 - uv
-- Python 3.11+ (managed by uv)
+- Python 3.11 o superior, gestionado por uv
 
-The current setup was tested with Clang 23.1.5, xmake 3.1.2, Typst 0.15.1,
-and uv 0.13.15.
+La configuración se probó con Clang 23.1.5, xmake 3.1.2, Typst 0.15.1 y
+uv 0.13.15.
 
-## Build and run
+## Compilación y ejecución
 
 ```sh
-# Build the C++ benchmark
+# Compila el benchmark en C++
 xmake
 
-# Run the benchmark and regenerate data/results.csv
+# Ejecuta el benchmark y regenera data/results.csv
 xmake run tif_recurrences
 
-# Generate the SVG figures
+# Genera las figuras SVG
 xmake plots
 
-# Full pipeline: benchmark + figures + report + slides
+# Flujo completo: benchmark, figuras, informe y diapositivas
 xmake doc
 
-# Compile only the slides
+# Compila solo las diapositivas
 xmake slides
 ```
 
-The report is written to `build/TIF-Grupo1.pdf` and copied to
-`TIF-Grupo1.pdf`. The slide deck is written to `build/TIF-Grupo1-Slides.pdf`
-and copied to `TIF-Grupo1-Slides.pdf`.
+El informe queda en `build/TIF-Grupo1.pdf` y se copia a `TIF-Grupo1.pdf`. Las
+diapositivas quedan en `build/TIF-Grupo1-Slides.pdf` y se copian a
+`TIF-Grupo1-Slides.pdf`.
 
-## Useful tasks
+## Tareas disponibles
 
 ```sh
-xmake bench     # build and run the benchmark
-xmake plots     # generate doc/figures/*.svg with uv + matplotlib
-xmake doc       # benchmark + plots + report + slides
-xmake slides    # only the Touying slide deck
-xmake clangd    # generate compile_commands.json for clangd
-xmake format    # apply clang-format to the C++ sources
+xmake bench     # compila y ejecuta el benchmark
+xmake plots     # genera doc/figures/*.svg con uv y matplotlib
+xmake doc       # benchmark, figuras, informe y diapositivas
+xmake slides    # solo las diapositivas de Touying
+xmake clangd    # genera compile_commands.json para clangd
+xmake format    # aplica clang-format a las fuentes C++
 ```
 
-## Project layout
+## Estructura del proyecto
 
 ```text
 TIF/
 ├── xmake.lua
 ├── src/
-│   ├── recurrences.cppm      C++23 module with the nine implementations
-│   └── main.cpp              verification, timing, CSV export
+│   ├── recurrences.cppm      módulo C++23 con las nueve implementaciones
+│   └── main.cpp              verificación, medición y exportación del CSV
 ├── scripts/
-│   └── plot_times.py         uv script for the SVG figures
+│   └── plot_times.py         script de uv para las figuras SVG
 ├── data/
-│   └── results.csv           generated measurements
+│   └── results.csv           mediciones generadas
 ├── doc/
-│   ├── main.typ              Spanish report
-│   ├── style.typ             page layout and callout helpers
-│   ├── refs.bib              references
-│   └── figures/              generated SVG figures
+│   ├── main.typ              informe en español
+│   ├── style.typ             diseño de página y bloques
+│   ├── refs.bib              referencias
+│   └── figures/              figuras SVG generadas
 ├── slides/
-│   ├── main.typ              Touying Beamer-style deck
-│   └── fonts/                Libron (OFL) + license
-└── build/                    build artifacts (ignored by Git)
+│   ├── main.typ              diapositivas Beamer con Touying
+│   └── fonts/                Libron con licencia OFL
+└── build/                    artefactos de compilación ignorados por Git
 ```
 
-## Code style
+## Estilo de código
 
-- C++ naming and documentation follow the Google C++ Style Guide: PascalCase
-  for types and functions, snake_case for variables and parameters, `k`
-  prefixes for constants, and Doxygen comments (`/// @brief`, `@param`,
-  `@return`, `@note`) for the public module API.
-- Python follows PEP 8 and Google-style docstrings with Spanish sections
-  (`Argumentos`, `Devuelve`, `Lanza`). Doxygen comments and Python docstrings
-  are written in Spanish.
-- `xmake format` applies `clang-format`; `xmake clangd` generates the
-  compilation database used by clangd.
+- Los nombres y la documentación de C++ siguen la Google C++ Style Guide:
+  PascalCase para tipos y funciones, snake_case para variables y parámetros,
+  prefijo `k` para constantes y comentarios Doxygen para la API del módulo.
+- Python sigue PEP 8 y docstrings estilo Google con secciones en español:
+  `Argumentos`, `Devuelve` y `Lanza`.
+- Los comentarios Doxygen y los docstrings de Python están en español.
+- `xmake format` aplica `clang-format` y `xmake clangd` genera la base de datos
+  de compilación que usa clangd.
 
-## Slide design
+## Diseño de las diapositivas
 
-The slide deck uses the **Libron** typeface (SIL Open Font License, vendored in
-`slides/fonts/`) for text and **JetBrains Mono** for code. The theme is a
-customized Metropolis look with a soft gradient background, deep teal headers,
-and gold accents. Build it with `xmake slides` or `xmake doc`; the font path is
-passed automatically.
+Las diapositivas usan la tipografía **Libron** para el texto y **JetBrains Mono**
+para el código. El tema es una versión personalizada de Metropolis con fondo
+degradado, encabezados azul petróleo y detalles dorados. Se compilan con
+`xmake slides` o con `xmake doc`, que pasan automáticamente la ruta de las
+fuentes.
 
-## Notes
+## Notas
 
-- The C++ code uses `export module recurrences;`, `import std;`, `std::print`,
-  `std::format`, `std::ranges`, `std::chrono`, `std::filesystem`, `constexpr`,
-  and designated initializers. Modules are enabled through the xmake rule
-  `c++.build.modules`.
-- On this Linux setup, Clang 23 with libstdc++ 16 needs
-  `-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0` to build the `std` module. The benchmark
-  does not rely on fortified libc functions.
-- Timings are machine-dependent. The report discusses orders of magnitude and
-  trends, not absolute nanosecond values.
-- The report and its figures are in Spanish; source code, comments, messages,
-  and this README are in English.
+- El código C++ usa `export module recurrences;`, `import std;`, `std::print`,
+  `std::format`, `std::ranges`, `std::chrono`, `std::filesystem`, `constexpr`
+  e inicializadores designados. Los módulos se activan con la regla
+  `c++.build.modules` de xmake.
+- En este entorno, Clang 23 con libstdc++ 16 necesita
+  `-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0` para construir el módulo `std`. El
+  benchmark no usa funciones fortificadas de libc.
+- Los tiempos dependen del equipo. El informe analiza tendencias y órdenes de
+  magnitud, no valores absolutos en nanosegundos.
+- El informe, las diapositivas y las figuras están en español. Los mensajes,
+  comentarios, docstrings y este README también están en español; los
+  identificadores del código siguen las convenciones de Google.
