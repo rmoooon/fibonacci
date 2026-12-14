@@ -5,7 +5,7 @@ namespace {
 
 using tif::U64;
 
-/// Volatile sink that prevents the optimizer from removing timed work.
+/// Sumidero volátil que evita que el optimizador elimine el trabajo medido.
 volatile U64 g_sink = 0;
 
 struct Series {
@@ -19,10 +19,10 @@ struct Series {
     std::array<bool, tif::kCount> match{};
 };
 
-/// @brief Runs one measurement batch and returns the total time in nanoseconds.
-/// @param function Function to measure.
-/// @param n Argument passed to the function.
-/// @return Total elapsed time for the batch.
+/// @brief Ejecuta un lote de medición y devuelve el tiempo total en nanosegundos.
+/// @param function Función que se va a medir.
+/// @param n Argumento que se pasa a la función.
+/// @return Tiempo total transcurrido durante el lote.
 template <typename Function> [[nodiscard]] double MeasureOnce(Function function, U64 n) {
     volatile U64 input = n;
 
@@ -37,7 +37,7 @@ template <typename Function> [[nodiscard]] double MeasureOnce(Function function,
         return std::chrono::duration<double, std::nano>(stop - start).count();
     };
 
-    (void)run(1); // Warm-up.
+    (void)run(1); // Calentamiento.
 
     constexpr double kTargetNs = 5'000'000.0;
     U64 iterations = 1;
@@ -52,10 +52,10 @@ template <typename Function> [[nodiscard]] double MeasureOnce(Function function,
     return elapsed / static_cast<double>(iterations);
 }
 
-/// @brief Measures a function three times and returns the median.
-/// @param function Function to measure.
-/// @param n Argument passed to the function.
-/// @return Median time per call in nanoseconds.
+/// @brief Mide una función tres veces y devuelve la mediana.
+/// @param function Función que se va a medir.
+/// @param n Argumento que se pasa a la función.
+/// @return Tiempo mediano por llamada en nanosegundos.
 template <typename Function> [[nodiscard]] double Measure(Function function, U64 n) {
     std::array<double, 3> samples{};
     for (double& sample : samples) {
@@ -65,11 +65,11 @@ template <typename Function> [[nodiscard]] double Measure(Function function, U64
     return samples[1];
 }
 
-/// @brief Fills one series with values, correctness flags, and timings.
-/// @param series Series to fill.
-/// @param recursive Recursive implementation.
-/// @param iterative Iterative implementation.
-/// @param closed Closed-form implementation.
+/// @brief Rellena una serie con valores, indicadores de coincidencia y tiempos.
+/// @param series Serie que se va a rellenar.
+/// @param recursive Implementación recursiva.
+/// @param iterative Implementación iterativa.
+/// @param closed Implementación con fórmula cerrada.
 template <typename R, typename I, typename C>
 void Evaluate(Series& series, R recursive, I iterative, C closed) {
     for (std::size_t n = 0; n < tif::kCount; ++n) {
@@ -86,10 +86,10 @@ void Evaluate(Series& series, R recursive, I iterative, C closed) {
     }
 }
 
-/// @brief Writes the measurements to a CSV file.
-/// @param path Destination path.
-/// @param all Series to export.
-/// @return True on success, false otherwise.
+/// @brief Escribe las mediciones en un archivo CSV.
+/// @param path Ruta de destino.
+/// @param all Series que se van a exportar.
+/// @return true si la escritura fue correcta; false en caso contrario.
 [[nodiscard]] bool WriteCsv(const char* path, const std::array<Series, 3>& all) {
     std::filesystem::create_directories("data");
     std::ofstream output(path);
@@ -112,8 +112,8 @@ void Evaluate(Series& series, R recursive, I iterative, C closed) {
     return true;
 }
 
-/// @brief Prints a short verification and timing summary.
-/// @param all Series to summarize.
+/// @brief Imprime un resumen breve de verificación y tiempos.
+/// @param all Series que se van a resumir.
 void PrintSummary(const std::array<Series, 3>& all) {
     std::size_t matches = 0;
     std::size_t total = 0;

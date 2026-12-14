@@ -2,9 +2,9 @@
 # requires-python = ">=3.11"
 # dependencies = ["matplotlib>=3.9"]
 # ///
-"""Generate time-vs-n plots from data/results.csv.
+"""Genera las gráficas de tiempo vs n a partir de data/results.csv.
 
-Usage:
+Uso:
     uv run scripts/plot_times.py
 """
 
@@ -66,13 +66,13 @@ plt.rcParams.update(
 
 
 def read_rows() -> dict[str, list[dict[str, str]]]:
-    """Reads the benchmark CSV and groups rows by recurrence.
+    """Lee el CSV del benchmark y agrupa las filas por recurrencia.
 
     Returns:
-        A mapping from recurrence name to its rows, sorted by n.
+        Un diccionario que asigna a cada recurrencia sus filas ordenadas por n.
 
     Raises:
-        FileNotFoundError: If data/results.csv does not exist.
+        FileNotFoundError: Si data/results.csv no existe.
     """
     with DATA.open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
@@ -85,10 +85,10 @@ def read_rows() -> dict[str, list[dict[str, str]]]:
 
 
 def style_axis(ax: plt.Axes) -> None:
-    """Applies the shared logarithmic time-axis style.
+    """Aplica el estilo común del eje temporal logarítmico.
 
     Args:
-        ax: Matplotlib axes to configure.
+        ax: Ejes de Matplotlib que se van a configurar.
     """
     ax.set_yscale("log")
     ax.set_xlim(0, 30)
@@ -111,11 +111,11 @@ def style_axis(ax: plt.Axes) -> None:
 
 
 def plot_series(rows: list[dict[str, str]], output: Path) -> None:
-    """Plots the three implementations for one recurrence.
+    """Dibuja las tres implementaciones de una recurrencia.
 
     Args:
-        rows: CSV rows belonging to the recurrence.
-        output: Destination SVG path.
+        rows: Filas del CSV que pertenecen a la recurrencia.
+        output: Ruta SVG de destino.
     """
     fig, ax = plt.subplots(figsize=(7.1, 3.55), constrained_layout=True)
     style_axis(ax)
@@ -142,11 +142,11 @@ def plot_series(rows: list[dict[str, str]], output: Path) -> None:
 def plot_recursive_comparison(
     grouped: dict[str, list[dict[str, str]]], output: Path
 ) -> None:
-    """Plots the recursive implementations together for comparison.
+    """Dibuja juntas las implementaciones recursivas para compararlas.
 
     Args:
-        grouped: Rows grouped by recurrence name.
-        output: Destination SVG path.
+        grouped: Filas agrupadas por nombre de recurrencia.
+        output: Ruta SVG de destino.
     """
     fig, ax = plt.subplots(figsize=(7.1, 3.55), constrained_layout=True)
     style_axis(ax)
@@ -172,10 +172,10 @@ def plot_recursive_comparison(
 
 
 def main() -> None:
-    """Generates all SVG figures and prints their paths.
+    """Genera todas las figuras SVG e imprime sus rutas.
 
     Raises:
-        SystemExit: If the benchmark CSV has not been generated yet.
+        SystemExit: Si todavía no se generó el CSV del benchmark.
     """
     if not DATA.exists():
         raise SystemExit(f"Missing {DATA}. Run first: xmake run tif_recurrences")
