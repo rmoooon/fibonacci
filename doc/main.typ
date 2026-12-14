@@ -641,7 +641,7 @@ Google C++ Style Guide @googlecpp2026 y de la Google Python Style Guide
     [Campos de struct], [snake_case], [`time_recursive`],
     [Archivos], [snake_case], [`plot_times.py`],
     [Documentación C++], [Doxygen], [`/// @brief ...`],
-    [Documentación Python], [Docstring estilo Google], [`"""... Args: ..."""`],
+    [Documentación Python], [Docstring estilo Google], [`"""... Argumentos: ..."""`],
   ),
   [Convenciones de nomenclatura y documentación.],
   "tab-conventions",
@@ -650,8 +650,8 @@ Google C++ Style Guide @googlecpp2026 y de la Google Python Style Guide
 En C++ no existen *docstrings* como en Python. Para documentar la API se usan
 comentarios Doxygen con `@brief`, `@param`, `@return` y `@note`; cada función
 exportada del módulo tiene su bloque correspondiente. En Python, el script de
-gráficas usa *docstrings* estilo Google con secciones `Args`, `Returns` y
-`Raises`, además de anotaciones de tipo.
+gráficas usa *docstrings* estilo Google con secciones `Argumentos`, `Devuelve`
+y `Lanza`, además de anotaciones de tipo.
 
 La nomenclatura sigue Google C++ Style: tipos y funciones en PascalCase,
 variables y parámetros en snake_case, constantes con prefijo `k` y miembros de

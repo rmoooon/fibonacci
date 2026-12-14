@@ -68,10 +68,10 @@ plt.rcParams.update(
 def read_rows() -> dict[str, list[dict[str, str]]]:
     """Lee el CSV del benchmark y agrupa las filas por recurrencia.
 
-    Returns:
+    Devuelve:
         Un diccionario que asigna a cada recurrencia sus filas ordenadas por n.
 
-    Raises:
+    Lanza:
         FileNotFoundError: Si data/results.csv no existe.
     """
     with DATA.open(newline="", encoding="utf-8") as handle:
@@ -87,7 +87,7 @@ def read_rows() -> dict[str, list[dict[str, str]]]:
 def style_axis(ax: plt.Axes) -> None:
     """Aplica el estilo común del eje temporal logarítmico.
 
-    Args:
+    Argumentos:
         ax: Ejes de Matplotlib que se van a configurar.
     """
     ax.set_yscale("log")
@@ -113,7 +113,7 @@ def style_axis(ax: plt.Axes) -> None:
 def plot_series(rows: list[dict[str, str]], output: Path) -> None:
     """Dibuja las tres implementaciones de una recurrencia.
 
-    Args:
+    Argumentos:
         rows: Filas del CSV que pertenecen a la recurrencia.
         output: Ruta SVG de destino.
     """
@@ -144,7 +144,7 @@ def plot_recursive_comparison(
 ) -> None:
     """Dibuja juntas las implementaciones recursivas para compararlas.
 
-    Args:
+    Argumentos:
         grouped: Filas agrupadas por nombre de recurrencia.
         output: Ruta SVG de destino.
     """
@@ -174,7 +174,7 @@ def plot_recursive_comparison(
 def main() -> None:
     """Genera todas las figuras SVG e imprime sus rutas.
 
-    Raises:
+    Lanza:
         SystemExit: Si todavía no se generó el CSV del benchmark.
     """
     if not DATA.exists():

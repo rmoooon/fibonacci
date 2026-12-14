@@ -97,9 +97,9 @@ TIF/
   for types and functions, snake_case for variables and parameters, `k`
   prefixes for constants, and Doxygen comments (`/// @brief`, `@param`,
   `@return`, `@note`) for the public module API.
-- Python follows PEP 8 and Google-style docstrings with `Args`, `Returns`, and
-  `Raises` sections. Doxygen comments and Python docstrings are written in
-  Spanish.
+- Python follows PEP 8 and Google-style docstrings with Spanish sections
+  (`Argumentos`, `Devuelve`, `Lanza`). Doxygen comments and Python docstrings
+  are written in Spanish.
 - `xmake format` applies `clang-format`; `xmake clangd` generates the
   compilation database used by clangd.
 
