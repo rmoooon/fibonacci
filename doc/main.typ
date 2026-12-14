@@ -554,10 +554,9 @@ exactitud los enteros que aparecen hasta $n = 30$.
 
 ```cpp
 [[nodiscard]] inline U64 FibonacciClosed(U64 n) noexcept {
-    constexpr long double kSqrt5 =
-        2.2360679774997896964091736687312762354406183596115257242708972454L;
-    constexpr long double kPhi = (1.0L + kSqrt5) / 2.0L;
-    constexpr long double kPsi = (1.0L - kSqrt5) / 2.0L;
+    const long double kSqrt5 = std::sqrt(5.0L);
+    const long double kPhi = (1.0L + kSqrt5) / 2.0L;
+    const long double kPsi = (1.0L - kSqrt5) / 2.0L;
     const auto x = static_cast<long double>(n);
     return static_cast<U64>(
         std::llround((std::pow(kPhi, x) - std::pow(kPsi, x)) / kSqrt5));

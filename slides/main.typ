@@ -363,10 +363,9 @@ Para recurrencias lineales con coeficientes constantes, el denominador de $A(x)$
 #grid(columns: (1.3fr, 1fr), gutter: 1.2em)[
   ```cpp
   U64 FibonacciClosed(U64 n) {
-      constexpr long double kSqrt5 =
-          2.2360679774997896964L;
-      constexpr long double kPhi = (1.0L + kSqrt5) / 2.0L;
-      constexpr long double kPsi = (1.0L - kSqrt5) / 2.0L;
+      const long double kSqrt5 = std::sqrt(5.0L);
+      const long double kPhi = (1.0L + kSqrt5) / 2.0L;
+      const long double kPsi = (1.0L - kSqrt5) / 2.0L;
       const auto x = static_cast<long double>(n);
       const auto value =
           (std::pow(kPhi, x) - std::pow(kPsi, x)) / kSqrt5;

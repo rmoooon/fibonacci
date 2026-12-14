@@ -56,10 +56,9 @@ inline constexpr std::size_t kCount = kMaxN + 1;
 /// @return el valor de F(n) redondeado
 /// @note usa aritmética de long double
 [[nodiscard]] inline U64 FibonacciClosed(U64 n) noexcept {
-    constexpr long double kSqrt5 =
-        2.2360679774997896964091736687312762354406183596115257242708972454L;
-    constexpr long double kPhi = (1.0L + kSqrt5) / 2.0L;
-    constexpr long double kPsi = (1.0L - kSqrt5) / 2.0L;
+    const long double kSqrt5 = std::sqrt(5.0L);
+    const long double kPhi = (1.0L + kSqrt5) / 2.0L;
+    const long double kPsi = (1.0L - kSqrt5) / 2.0L;
     const auto x = static_cast<long double>(n);
     const auto value = (std::pow(kPhi, x) - std::pow(kPsi, x)) / kSqrt5;
     return static_cast<U64>(std::llround(value));
