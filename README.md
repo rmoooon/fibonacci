@@ -1,72 +1,130 @@
-# Funciones generatrices y análisis de recurrencias
+<p align="center">
+  <a href="https://isocpp.org/">
+    <img src="https://img.shields.io/badge/C%2B%2B-23-00599C?logo=cplusplus&logoColor=white" alt="C++23">
+  </a>
+  <a href="https://xmake.io/">
+    <img src="https://img.shields.io/badge/xmake-3.1.2-2E75B6" alt="xmake">
+  </a>
+  <a href="https://typst.app/">
+    <img src="https://img.shields.io/badge/Typst-0.15.1-239DAD?logo=typst&logoColor=white" alt="Typst">
+  </a>
+  <a href="https://typst.app/universe/package/touying">
+    <img src="https://img.shields.io/badge/Touying-0.8.1-1F4E5F" alt="Touying">
+  </a>
+</p>
 
-Proyecto del curso **Análisis de Algoritmos** (Grupo 1). El informe explica el
-método de las funciones generatrices ordinarias y lo aplica a tres recurrencias
+<h1 align="center">Funciones generatrices y análisis de recurrencias</h1>
+
+<p align="center">
+  Informe y diapositivas del curso <strong>Análisis de Algoritmos</strong> · Grupo 1
+</p>
+
+<p align="center">
+  <a href="TIF-Grupo1.pdf">Informe PDF</a> ·
+  <a href="TIF-Grupo1-Slides.pdf">Diapositivas PDF</a> ·
+  <a href="doc/main.typ">Fuente del informe</a> ·
+  <a href="slides/main.typ">Fuente de las diapositivas</a>
+</p>
+
+---
+
+## Tabla de contenido
+
+- [Descripción general](#descripción-general)
+- [Vista previa](#vista-previa)
+- [Entregables](#entregables)
+- [Requisitos](#requisitos)
+- [Inicio rápido](#inicio-rápido)
+- [Tareas de xmake](#tareas-de-xmake)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Verificación y resultados](#verificación-y-resultados)
+- [Estilo y documentación](#estilo-y-documentación)
+- [Fuentes y licencias](#fuentes-y-licencias)
+- [Autores](#autores)
+
+---
+
+## Descripción general
+
+Este proyecto estudia el método de las funciones generatrices ordinarias y lo
+aplica a tres recurrencias clásicas
 
 - Fibonacci: `F(n) = F(n-1) + F(n-2)`
 - `a(n) = 5a(n-1) - 6a(n-2)`
 - `a(n) = 2a(n-1) + 1`
 
-Cada recurrencia está implementada en C++ en tres versiones: recursiva,
-iterativa y con fórmula cerrada. El programa comprueba que las tres coinciden
-para `n = 0..30`, mide el tiempo de ejecución y genera `data/results.csv`.
-Python con `uv` y matplotlib convierte el CSV en figuras SVG. Typst genera el
-informe y Touying las diapositivas tipo Beamer.
+Cada recurrencia se implementa en C++ en tres versiones: recursiva, iterativa y
+con fórmula cerrada. El programa verifica que las tres coinciden para
+`n = 0..30`, mide el tiempo de ejecución y genera `data/results.csv`.
 
-## Integrantes
+Las figuras se construyen con Python, matplotlib y `uv`. El informe se compone
+con Typst y las diapositivas con Touying, usando una estética Beamer.
 
-- Enao Vilca Roberto Carlos
-- Montañez Pacco Roni Ezequiel
-- Huaynasi Mamani Jose Luis
-- Morales Tacca Luis Fernando
-- Coloma Yujra Riki Santher
-- Taipe Huanca Christian Luis
+## Vista previa
+
+<p align="center">
+  <img src="doc/figures/time-fibonacci.svg" alt="Tiempo de Fibonacci frente a n" width="720">
+</p>
+
+## Entregables
+
+| Documento | Archivo | Fuente |
+|---|---|---|
+| Informe | [TIF-Grupo1.pdf](TIF-Grupo1.pdf) | [doc/main.typ](doc/main.typ) |
+| Diapositivas | [TIF-Grupo1-Slides.pdf](TIF-Grupo1-Slides.pdf) | [slides/main.typ](slides/main.typ) |
+| Datos del benchmark | [data/results.csv](data/results.csv) | [src/main.cpp](src/main.cpp) |
+| Figuras | [doc/figures](doc/figures) | [scripts/plot_times.py](scripts/plot_times.py) |
 
 ## Requisitos
 
-- xmake 3.x
-- Clang con soporte de módulos C++23
-- Typst 0.15 o superior
-- Touying 0.8.1, descargado por Typst
-- uv
-- Python 3.11 o superior, gestionado por uv
+| Herramienta | Versión usada | Enlace | Uso |
+|---|---:|---|---|
+| [xmake](https://xmake.io/) | 3.1.2 | [xmake.io](https://xmake.io/) | Compilación del benchmark |
+| [Clang](https://clang.llvm.org/) | 23.1.5 | [clang.llvm.org](https://clang.llvm.org/) | C++23 y módulos |
+| [Typst](https://typst.app/) | 0.15.1 | [typst.app](https://typst.app/) | Informe y diapositivas |
+| [Touying](https://typst.app/universe/package/touying) | 0.8.1 | [Paquete Touying](https://typst.app/universe/package/touying) | Diapositivas Beamer |
+| [uv](https://docs.astral.sh/uv/) | 0.13.15 | [docs.astral.sh/uv](https://docs.astral.sh/uv/) | Entorno de Python |
+| [Python](https://www.python.org/) | 3.11 o superior | [python.org](https://www.python.org/) | Generación de figuras |
+| [matplotlib](https://matplotlib.org/) | 3.9 o superior | [matplotlib.org](https://matplotlib.org/) | Figuras SVG |
 
-La configuración se probó con Clang 23.1.5, xmake 3.1.2, Typst 0.15.1 y
-uv 0.13.15.
+La configuración se probó con esas versiones en Linux. Los enlaces apuntan a la
+documentación oficial de cada herramienta.
 
-## Compilación y ejecución
+## Inicio rápido
 
 ```sh
-# Compila el benchmark en C++
+# Compila el benchmark
 xmake
 
 # Ejecuta el benchmark y regenera data/results.csv
 xmake run tif_recurrences
 
-# Genera las figuras SVG
+# Genera las figuras
 xmake plots
 
-# Flujo completo: benchmark, figuras, informe y diapositivas
+# Genera el informe y las diapositivas
 xmake doc
-
-# Compila solo las diapositivas
-xmake slides
 ```
 
-El informe queda en `build/TIF-Grupo1.pdf` y se copia a `TIF-Grupo1.pdf`. Las
-diapositivas quedan en `build/TIF-Grupo1-Slides.pdf` y se copian a
-`TIF-Grupo1-Slides.pdf`.
+Salidas principales
 
-## Tareas disponibles
-
-```sh
-xmake bench     # compila y ejecuta el benchmark
-xmake plots     # genera doc/figures/*.svg con uv y matplotlib
-xmake doc       # benchmark, figuras, informe y diapositivas
-xmake slides    # solo las diapositivas de Touying
-xmake clangd    # genera compile_commands.json para clangd
-xmake format    # aplica clang-format a las fuentes C++
+```text
+TIF-Grupo1.pdf
+TIF-Grupo1-Slides.pdf
 ```
+
+## Tareas de xmake
+
+| Comando | Descripción |
+|---|---|
+| `xmake` | Compila el benchmark |
+| `xmake run tif_recurrences` | Ejecuta el benchmark y escribe el CSV |
+| `xmake bench` | Compila y ejecuta el benchmark |
+| `xmake plots` | Genera las figuras SVG con `uv` y matplotlib |
+| `xmake doc` | Ejecuta todo el flujo y genera informe y diapositivas |
+| `xmake slides` | Compila solo las diapositivas |
+| `xmake clangd` | Genera `compile_commands.json` para clangd |
+| `xmake format` | Aplica `clang-format` a las fuentes C++ |
 
 ## Estructura del proyecto
 
@@ -77,50 +135,65 @@ TIF/
 │   ├── recurrences.cppm      módulo C++23 con las nueve implementaciones
 │   └── main.cpp              verificación, medición y exportación del CSV
 ├── scripts/
-│   └── plot_times.py         script de uv para las figuras SVG
+│   └── plot_times.py         figuras SVG con uv y matplotlib
 ├── data/
 │   └── results.csv           mediciones generadas
 ├── doc/
 │   ├── main.typ              informe en español
 │   ├── style.typ             diseño de página y bloques
 │   ├── refs.bib              referencias
-│   └── figures/              figuras SVG generadas
+│   └── figures/              figuras SVG
 ├── slides/
 │   ├── main.typ              diapositivas Beamer con Touying
-│   └── fonts/                Libron con licencia OFL
-└── build/                    artefactos de compilación ignorados por Git
+│   └── fonts/                Libron y licencia OFL
+└── build/                    artefactos de compilación
 ```
 
-## Estilo de código
+## Verificación y resultados
 
-- Los nombres y la documentación de C++ siguen la Google C++ Style Guide:
+El programa compara las tres implementaciones para cada valor de `n` entre 0 y
+30
+
+- 31 valores por recurrencia
+- 3 recurrencias
+- 93 comparaciones exactas
+- 93 coincidencias
+
+La verificación exige igualdad entera después del redondeo de las fórmulas
+cerradas. Los tiempos se miden con `std::chrono::steady_clock`, mediana de tres
+pasadas y batching adaptativo hasta acumular al menos 5 ms.
+
+## Estilo y documentación
+
+- C++ sigue las convenciones de nombres de la
+  [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html):
   PascalCase para tipos y funciones, snake_case para variables y parámetros,
-  prefijo `k` para constantes y comentarios Doxygen para la API del módulo.
-- Python sigue PEP 8 y docstrings estilo Google con secciones en español:
-  `Argumentos`, `Devuelve` y `Lanza`.
-- Los comentarios Doxygen y los docstrings de Python están en español.
-- `xmake format` aplica `clang-format` y `xmake clangd` genera la base de datos
-  de compilación que usa clangd.
+  prefijo `k` para constantes.
+- La API del módulo usa comentarios Doxygen con `@brief`, `@param`, `@return`
+  y `@note`.
+- Python sigue [PEP 8](https://peps.python.org/pep-0008/) y docstrings estilo
+  Google con secciones en español: `Argumentos`, `Devuelve` y `Lanza`.
+- La guía de estilo de Python usada como referencia es la
+  [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html).
+- `xmake format` usa [clang-format](https://clang.llvm.org/docs/ClangFormat.html).
+- `xmake clangd` genera la base de datos que usa [clangd](https://clangd.llvm.org/).
 
-## Diseño de las diapositivas
+## Fuentes y licencias
 
-Las diapositivas usan la tipografía **Libron** para el texto y **JetBrains Mono**
-para el código. El tema es una versión personalizada de Metropolis con fondo
-degradado, encabezados azul petróleo y detalles dorados. Se compilan con
-`xmake slides` o con `xmake doc`, que pasan automáticamente la ruta de las
-fuentes.
+Las diapositivas usan **Libron** para el texto y **JetBrains Mono** para el
+código. Libron se distribuye bajo la
+[SIL Open Font License](https://openfontlicense.org/) y su licencia está en
+[slides/fonts/OFL.txt](slides/fonts/OFL.txt).
 
-## Notas
+El contenido del informe y de las diapositivas está en español. Los mensajes,
+comentarios, docstrings y este README también están en español; los
+identificadores del código siguen las convenciones de Google.
 
-- El código C++ usa `export module recurrences;`, `import std;`, `std::print`,
-  `std::format`, `std::ranges`, `std::chrono`, `std::filesystem`, `constexpr`
-  e inicializadores designados. Los módulos se activan con la regla
-  `c++.build.modules` de xmake.
-- En este entorno, Clang 23 con libstdc++ 16 necesita
-  `-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0` para construir el módulo `std`. El
-  benchmark no usa funciones fortificadas de libc.
-- Los tiempos dependen del equipo. El informe analiza tendencias y órdenes de
-  magnitud, no valores absolutos en nanosegundos.
-- El informe, las diapositivas y las figuras están en español. Los mensajes,
-  comentarios, docstrings y este README también están en español; los
-  identificadores del código siguen las convenciones de Google.
+## Autores
+
+- Enao Vilca Roberto Carlos
+- Montañez Pacco Roni Ezequiel
+- Huaynasi Mamani Jose Luis
+- Morales Tacca Luis Fernando
+- Coloma Yujra Riki Santher
+- Taipe Huanca Christian Luis
