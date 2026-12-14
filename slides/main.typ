@@ -120,9 +120,9 @@
   ]
 ]
 
-#v(0.5em)
-#result-box("Pregunta guía")[
-  ¿Cómo pasar de una recurrencia a una fórmula cerrada y qué costo tiene cada implementación?
+#v(0.45em)
+#text(size: 0.95em)[
+  El objetivo es obtener una fórmula cerrada y comparar su costo con las versiones recursiva e iterativa.
 ]
 
 == Método general
@@ -485,7 +485,5 @@ U64 FibonacciRecursive(U64 n) {
   #v(1em)
   #align(center)[
     #text(size: 1.2em, weight: "bold", fill: accent)[¡Gracias!]
-    #linebreak()
-    #text(size: 0.9em)[Preguntas y comentarios]
   ]
 ]
