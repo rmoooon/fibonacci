@@ -71,6 +71,16 @@
 
 #let note(body) = text(size: 0.95em, fill: luma(60))[#body]
 
+#let step(number, title, body) = block(
+  width: 100%,
+  inset: (left: 0.7em, y: 0.22em),
+  stroke: (left: 3pt + gold),
+)[
+  #text(size: 0.85em, weight: "bold", fill: accent)[Paso #number · #title]
+  #v(1pt)
+  #body
+]
+
 #slide(config: config-page(
   header: none,
   footer: none,
@@ -147,125 +157,122 @@ Para recurrencias lineales con coeficientes constantes, el denominador de $A(x)$
 
 = Resolución de las recurrencias
 
-== Fibonacci
+== Fibonacci: planteamiento
 
-#grid(columns: (1fr, 1fr), gutter: 1.5em)[
-  #definition-box("La recurrencia")[
-    $
-      F_0 = 0, quad F_1 = 1, quad F_n = F_(n-1) + F_(n-2)
-    $
-    #v(0.2em)
-    Cada término es la suma de los dos anteriores.
-  ]
-][
-  #result-box("La función generatriz")[
-    $
-      A(x) = x/(1 - x - x^2)
-    $
-  ]
+#step("1", "Definir la sucesión")[
+  $
+    F_0 = 0, quad F_1 = 1, quad F_n = F_(n-1) + F_(n-2)
+  $
 ]
 
-#v(0.4em)
-#note[
-  Multiplicamos la recurrencia por $x^n$ y sumamos. Las sumas se escriben en términos de $A(x)$ y queda una ecuación algebraica.
+#step("2", [Multiplicar por $x^n$ y sumar])[
+  $
+    A(x) = F_0 + F_1 x + sum_(n >= 2) (F_(n-1) + F_(n-2)) x^n
+  $
 ]
 
-== Fibonacci: fórmula de Binet
+#step("3", [Expresar las sumas con $A(x)$])[
+  $
+    A(x) = x + x A(x) + x^2 A(x)
+    quad => quad
+    A(x) = x/(1 - x - x^2)
+  $
+]
 
 #note[
-  El denominador se factoriza con las raíces
-  $phi = (1 + sqrt(5))/2$ y $psi = (1 - sqrt(5))/2$.
+  La suma de $F_(n-1)$ se convierte en $x A(x)$; la de $F_(n-2)$, en $x^2 A(x)$.
 ]
 
-#v(0.35em)
-#result-box("Fórmula de Binet")[
+== Fibonacci: de la función generatriz a Binet
+
+#step("4", "Factorizar el denominador")[
+  $
+    1 - x - x^2 = (1 - phi x)(1 - psi x)
+  $
+  #text(size: 0.9em)[
+    con $phi = (1 + sqrt(5))/2$ y $psi = (1 - sqrt(5))/2$.
+  ]
+]
+
+#step("5", "Separar en fracciones simples")[
+  $
+    x/((1 - phi x)(1 - psi x))
+    = 1/sqrt(5) (1/(1 - phi x) - 1/(1 - psi x))
+  $
+]
+
+#result-box([Paso 6 · Leer el coeficiente de $x^n$])[
   $
     F_n = (phi^n - psi^n)/sqrt(5)
   $
 ]
 
-#grid(columns: (1fr, 1fr), gutter: 1.2em)[
-  - $phi$ y $psi$ cumplen $r^2 = r + 1$.
-  - La combinación lineal satisface la recurrencia.
-  - $F_0$ y $F_1$ fijan la solución.
-][
-  #align(center)[
-    #text(size: 1.15em)[$F_30 = 832\,040$]
-  ]
-]
-
-#v(0.35em)
+#v(0.2em)
 #note[
-  Como $|psi| < 1$, para $n$ grande se cumple $F_n approx phi^n slash sqrt(5)$.
+  Como $|psi| < 1$, para $n$ grande $F_n approx phi^n slash sqrt(5)$. Con $n = 30$, $F_30 = 832\,040$.
 ]
 
 == Segunda recurrencia
 
-#definition-box("Planteamiento")[
+#step("1", "Plantear la recurrencia")[
   $
     a_0 = 0, quad a_1 = 1, quad
     a_n = 5a_(n-1) - 6a_(n-2)
   $
 ]
 
-#v(0.35em)
-#note[
-  Al multiplicar por $x^n$ y sumar, la función generatriz se reduce a una fracción con raíces $2$ y $3$.
+#step("2", [Multiplicar por $x^n$ y sumar])[
+  $
+    A(x) = x + 5x A(x) - 6x^2 A(x)
+  $
+  #text(size: 0.9em)[
+    El término $x$ viene de $a_0 + a_1 x$; las sumas aportan $5x A(x)$ y $-6x^2 A(x)$.
+  ]
 ]
 
-$
-  A(x) = x/((1 - 2x)(1 - 3x))
+#step("3", [Despejar $A(x)$ y leer los coeficientes])[
+  $
+    A(x) = x/((1 - 2x)(1 - 3x))
     = 1/(1 - 3x) - 1/(1 - 2x)
-$
-
-#v(0.2em)
-#note[
-  Cada fracción aporta una serie geométrica: $3^n$ y $2^n$.
-]
-
-#result-box("Solución cerrada")[
   $
-    a_n = 3^n - 2^n, quad a_30 = 205\,890\,058\,352\,825
+  $
+    => quad a_n = 3^n - 2^n
   $
 ]
 
-#v(0.35em)
 #note[
-  La raíz dominante es $3$; el término $2^n$ es de menor orden.
+  Las raíces $2$ y $3$ producen $2^n$ y $3^n$. Para $n = 30$, $a_30 = 205\,890\,058\,352\,825$.
 ]
 
 == Tercera recurrencia
 
-#definition-box("Planteamiento")[
+#step("1", "Plantear la recurrencia")[
   $
     a_0 = 0, quad a_n = 2a_(n-1) + 1
   $
 ]
 
-#v(0.35em)
-#note[
-  El término $+1$ se absorbe con el cambio $b_n = a_n + 1$: la recurrencia se vuelve geométrica.
+#step("2", [Multiplicar por $x^n$ y sumar])[
+  $
+    A(x) = 2x A(x) + x/(1 - x)
+  $
+  #text(size: 0.9em)[
+    La parte recursiva aporta $2x A(x)$; el término $+1$ aporta $x/(1-x)$.
+  ]
 ]
 
-$
-  A(x) = x/((1 - x)(1 - 2x))
+#step("3", [Despejar $A(x)$ y leer los coeficientes])[
+  $
+    A(x) = x/((1 - x)(1 - 2x))
     = 1/(1 - 2x) - 1/(1 - x)
-$
-
-#v(0.2em)
-#note[
-  Las dos fracciones producen las series $2^n$ y $1$.
-]
-
-#result-box("Solución cerrada")[
   $
-    a_n = 2^n - 1, quad a_30 = 1\,073\,741\,823
+  $
+    => quad a_n = 2^n - 1
   $
 ]
 
-#v(0.35em)
 #note[
-  Comprobación directa: $b_n = 2b_(n-1)$ con $b_0 = 1$, luego $b_n = 2^n$.
+  El cambio $b_n = a_n + 1$ da $b_n = 2b_(n-1)$. Para $n = 30$, $a_30 = 1\,073\,741\,823$.
 ]
 
 == Resumen de las soluciones
